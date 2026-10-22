@@ -91,6 +91,19 @@ Feature: Basic collection navigation
     Then I should not see "High School Musical"
       And I should see "Steven's Universe"
 
+  Scenario: Work counts on a collection's people page do not include anonymous or unrevealed works
+    Given the anonymous collection "anonymous_collection"
+      And the hidden collection "unrevealed_collection"
+      And I have the collection "Such a nice collection"
+      And I am logged in as the owner of "Such a nice collection"
+      And I post the work "Visible Work"
+      And I post the work "Anon Work" to the collection "anonymous_collection"
+      And I post the work "Hidden Work" to the collection "unrevealed_collection"
+    When I am on the "Such a nice collection" people page
+    Then I should see "1 work"
+    When I log out
+    Then I should see "1 work"
+
   Scenario: Browse tags within a collection (or not)
     Given I have a collection "Randomness"
       And a canonical fandom "Naruto"
