@@ -108,7 +108,7 @@ class Pseud < ApplicationRecord
     select('pseuds.id, count(pseuds.id) AS work_count')
       .joins(:works)
       .where(
-        pseuds: { id: pseud_ids }, works: { posted: true, hidden_by_admin: false, restricted: false }
+        pseuds: { id: pseud_ids }, works: { posted: true, hidden_by_admin: false, anonymous: false, unrevealed: false, restricted: false }
       ).group('pseuds.id')
   }
 
@@ -116,7 +116,7 @@ class Pseud < ApplicationRecord
     select('pseuds.id, count(pseuds.id) AS work_count')
       .joins(:works)
       .where(
-        pseuds: { id: pseud_ids }, works: { posted: true, hidden_by_admin: false }
+        pseuds: { id: pseud_ids }, works: { posted: true, hidden_by_admin: false, anonymous: false, unrevealed: false }
       ).group('pseuds.id')
   }
 
