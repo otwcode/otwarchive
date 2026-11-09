@@ -25,6 +25,10 @@ module Otwarchive
     end
     ::ArchiveConfig = OpenStruct.new(app_config)
 
+    # If the secrets didn't load properly, bail before we save messed up data to
+    # the database
+    raise "Encryption keys not loaded" unless ArchiveConfig.SESSION_SECRET && ArchiveConfig.ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+    
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
