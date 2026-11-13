@@ -146,7 +146,7 @@ jobs:
         run: |
           cp config/gh-actions/database.yml config/database.yml
           cp config/gh-actions/redis.yml config/redis.yml
-          cat config/gh-actions/local.yml config/docker/dev-secrets.yml > config/local.yml
+          cat config/gh-actions/local.yml > config/local.yml
 
       - name: Set transaction isolation level
         run: ./script/gh-actions/configure_database.sh
