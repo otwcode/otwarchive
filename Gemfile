@@ -56,7 +56,7 @@ gem 'css_parser'
 gem "terrapin"
 
 # Gems for authentication
-gem "devise", git: "https://github.com/otwcode/devise", ref: "5dd846e"
+gem "devise"
 gem "devise-async" # To mails through queues
 gem "bcrypt"
 gem "devise-pwned_password"

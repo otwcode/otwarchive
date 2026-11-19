@@ -1,16 +1,4 @@
 GIT
-  remote: https://github.com/otwcode/devise
-  revision: 5dd846ef7ba8aae6fe728e8e5fc2a1578a2c3f77
-  ref: 5dd846e
-  specs:
-    devise (5.0.3)
-      bcrypt (~> 3.0)
-      orm_adapter (~> 0.1)
-      railties (>= 7.0)
-      responders
-      warden (~> 1.2.3)
-
-GIT
   remote: https://github.com/rails/rails-observers
   revision: 389b577322d8b17336730b2dc4e179060a23c8e7
   specs:
@@ -246,6 +234,12 @@ GEM
       activerecord (>= 7.2.0)
       mysql2 (>= 0.4.0, < 0.6.0)
       railties (>= 7.2.0)
+    devise (5.0.4)
+      bcrypt (~> 3.0)
+      orm_adapter (~> 0.1)
+      railties (>= 7.0)
+      responders
+      warden (~> 1.2.3)
     devise-async (1.0.0)
       activejob (>= 5.0)
       devise (>= 4.0)
@@ -701,7 +695,7 @@ DEPENDENCIES
   dalli
   database_cleaner
   departure (~> 8.0)
-  devise!
+  devise
   devise-async
   devise-pwned_password
   devise-two-factor
