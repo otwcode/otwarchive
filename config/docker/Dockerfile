@@ -1,4 +1,4 @@
-FROM ruby:3.4.12
+FROM ruby:3.4.13
 
 # Install additional packages
 RUN apt-get update             && \
