@@ -375,7 +375,7 @@ en:
       new:
         instructions: If you've forgotten or would like to change your admin password, we can send instructions that will allow you to reset it. Please tell us the username for your admin account.
         page_heading: Forgotten your admin password?
-        reset_login_html: Admin username
+        reset_email: Admin email
         submit: Reset Admin Password
     sessions:
       new:
