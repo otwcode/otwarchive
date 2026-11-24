@@ -114,12 +114,12 @@ class CommentsController < ApplicationController
     # No one can create or update comments on something hidden by an admin.
     if parent.respond_to?(:hidden_by_admin) && parent.hidden_by_admin
       flash[:error] = ts("Sorry, you can't add or edit comments on a hidden work.")
-      redirect_to parent
+      redirect_to work_path(parent)
     end
     # No one can create or update comments on unrevealed works.
     if parent.respond_to?(:in_unrevealed_collection) && parent.in_unrevealed_collection
       flash[:error] = ts("Sorry, you can't add or edit comments on an unrevealed work.")
-      redirect_to parent
+      redirect_to work_path(parent)
     end
 
     # No one can create or update comments on unpublished (A.K.A. unposted) works or admin posts.
