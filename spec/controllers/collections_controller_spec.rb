@@ -18,6 +18,43 @@ describe CollectionsController, collection_search: true do
         expect(response.status).not_to be >= 500
       end
     end
+
+    context "when the name is already taken" do
+      let!(:existing_collection) { create(:collection) }
+      let(:params) do
+        attributes = attributes_for(:collection, name: existing_collection.name)
+        { collection: attributes }
+      end
+      let(:taken_message) { "Sorry, that name is already taken. Try again, please!" }
+
+      before do
+        fake_login
+      end
+
+      it "renders the form with an error" do
+        post :create, params: params
+
+        expect(response).to render_template(:new)
+        expect(assigns(:collection).errors[:name]).to include(taken_message)
+      end
+
+      context "when duplicate database inserts happen despite Rails validations" do
+        # https://api.rubyonrails.org/classes/ActiveRecord/Validations/ClassMethods.html#method-i-validates_uniqueness_of-label-Concurrency+and+integrity
+        #
+        # We fake this scenario by skipping Rails validations.
+        before do
+          allow_any_instance_of(Collection).to receive(:save)
+            .and_wrap_original { |save| save.call(validate: false) }
+        end
+
+        it "renders the form with an error" do
+          post :create, params: params
+
+          expect(response).to render_template(:new)
+          expect(assigns(:collection).errors[:name]).to include(taken_message)
+        end
+      end
+    end
   end
 
   describe "GET #index" do
