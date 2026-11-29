@@ -631,7 +631,7 @@ class Work < ApplicationRecord
       end
     end
 
-    if chapter.posted? && (self.new_record? || chapter.new_record? || chapter.posted_changed?)
+    if chapter.posted? && (chapter.new_record? || chapter.posted_changed?)
       self.set_revised_at(chapter.published_at || Date.current)
     elsif chapter.posted?
       self.set_revised_at(Time.current)

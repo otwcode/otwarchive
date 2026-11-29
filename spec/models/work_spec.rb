@@ -31,6 +31,27 @@ describe Work do
     end
   end
 
+  describe "#set_revised_at_by_chapter" do
+    it "moves an updated published work to the start of its series" do
+      work = create(:work)
+      other_work = create(:work)
+      series = create(:series)
+      chapter = work.first_chapter
+      work.update_column(:revised_at, 2.days.ago)
+      other_work.update_column(:revised_at, 1.day.ago)
+      series.works = [work, other_work]
+      chapter.content = "Updated content"
+
+      travel_to(Time.current.change(usec: 0)) do
+        work.set_revised_at_by_chapter(chapter)
+        work.save!
+
+        expect(work.revised_at).to eq(Time.current)
+        expect(series.works_in_order).to eq([work, other_work])
+      end
+    end
+  end
+
   context "create_stat_counter" do
     it "creates a stat counter for that work id" do
       expect do
