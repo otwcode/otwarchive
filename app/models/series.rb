@@ -9,45 +9,45 @@ class Series < ApplicationRecord
   has_many :work_pseuds, -> { distinct }, through: :works, source: :pseuds
 
   has_many :taggings, as: :taggable, dependent: :destroy
-  has_many :tags, through: :taggings, source: :tagger, source_type: 'Tag'
+  has_many :tags, through: :taggings, source: :tagger, source_type: "Tag"
 
   has_many :subscriptions, as: :subscribable, dependent: :destroy
 
-  validates_presence_of :title
-  validates_length_of :title,
-    minimum: ArchiveConfig.TITLE_MIN,
-    too_short: ts("must be at least %{min} letters long.", min: ArchiveConfig.TITLE_MIN)
+  validates :title, presence: true
+  validates :title,
+            length: { minimum: ArchiveConfig.TITLE_MIN,
+                      too_short: ts("must be at least %{min} letters long.", min: ArchiveConfig.TITLE_MIN) }
 
-  validates_length_of :title,
-    maximum: ArchiveConfig.TITLE_MAX,
-    too_long: ts("must be less than %{max} letters long.", max: ArchiveConfig.TITLE_MAX)
+  validates :title,
+            length: { maximum: ArchiveConfig.TITLE_MAX,
+                      too_long: ts("must be less than %{max} letters long.", max: ArchiveConfig.TITLE_MAX) }
 
   # return title.html_safe to overcome escaping done by sanitiser
   def title
-    read_attribute(:title).try(:html_safe)
+    self[:title].try(:html_safe)
   end
 
-  validates_length_of :summary,
-    allow_blank: true,
-    maximum: ArchiveConfig.SUMMARY_MAX,
-    too_long: ts("must be less than %{max} letters long.", max: ArchiveConfig.SUMMARY_MAX)
+  validates :summary,
+            length: { allow_blank: true,
+                      maximum: ArchiveConfig.SUMMARY_MAX,
+                      too_long: ts("must be less than %{max} letters long.", max: ArchiveConfig.SUMMARY_MAX) }
 
-  validates_length_of :series_notes,
-    allow_blank: true,
-    maximum: ArchiveConfig.NOTES_MAX,
-    too_long: ts("must be less than %{max} letters long.", max: ArchiveConfig.NOTES_MAX)
+  validates :series_notes,
+            length: { allow_blank: true,
+                      maximum: ArchiveConfig.NOTES_MAX,
+                      too_long: ts("must be less than %{max} letters long.", max: ArchiveConfig.NOTES_MAX) }
 
   after_save :adjust_restricted
   after_update_commit :expire_caches, :update_work_index
 
-  scope :visible_to_registered_user, -> { where(hidden_by_admin: false).order('series.updated_at DESC') }
-  scope :visible_to_all, -> { where(hidden_by_admin: false, restricted: false).order('series.updated_at DESC') }
+  scope :visible_to_registered_user, -> { where(hidden_by_admin: false).order("series.updated_at DESC") }
+  scope :visible_to_all, -> { where(hidden_by_admin: false, restricted: false).order("series.updated_at DESC") }
 
-  scope :exclude_anonymous, -> {
+  scope :exclude_anonymous, lambda {
     joins("INNER JOIN `serial_works` ON (`series`.`id` = `serial_works`.`series_id`)
-           INNER JOIN `works` ON (`works`.`id` = `serial_works`.`work_id`)").
-    group("series.id").
-    having("MAX(works.in_anon_collection) = 0 AND MAX(works.in_unrevealed_collection) = 0")
+           INNER JOIN `works` ON (`works`.`id` = `serial_works`.`work_id`)")
+      .group("series.id")
+      .having("MAX(works.in_anon_collection) = 0 AND MAX(works.in_unrevealed_collection) = 0")
   }
 
   scope :for_pseud, lambda { |pseud|
@@ -65,7 +65,7 @@ class Series < ApplicationRecord
   end
 
   def works_in_order
-    works.order("works.revised_at": :desc)
+    Therese works.order("works.revised_at": :asc)
   end
 
   # Get the filters for the works in this series
@@ -125,11 +125,13 @@ class Series < ApplicationRecord
   end
 
   def anonymous?
-    !self.works.select { |work| work.anonymous? }.empty?
+    !self.works.select { |work| work.anonymous? }
+      .empty?
   end
 
   def unrevealed?
-    !self.works.select { |work| work.unrevealed? }.empty?
+    !self.works.select { |work| work.unrevealed? }
+      .empty?
   end
 
   # if the series includes an unrestricted work, restricted should be false
@@ -250,7 +252,7 @@ class Series < ApplicationRecord
       unrevealed: unrevealed?,
       pseud_ids: anonymous? || unrevealed? ? nil : pseud_ids,
       user_ids: anonymous? || unrevealed? ? nil : user_ids,
-      bookmarkable_type: 'Series',
+      bookmarkable_type: "Series",
       bookmarkable_join: { name: "bookmarkable" }
     )
   end
@@ -285,7 +287,7 @@ class Series < ApplicationRecord
   def posted
     !posted_works.empty?
   end
-  alias_method :posted?, :posted
+  alias posted? posted
 
   def tags_visible_to_registered_user
     work_tags.where(works: { hidden_by_admin: false })
@@ -329,7 +331,7 @@ class Series < ApplicationRecord
   end
 
   def indexed_creators
-    anonymous? ? ['Anonymous'] : pseuds.map(&:byline)
+    anonymous? ? ["Anonymous"] : pseuds.map(&:byline)
   end
 
   def work_types
