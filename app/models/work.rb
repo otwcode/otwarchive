@@ -297,7 +297,7 @@ class Work < ApplicationRecord
       tag.update_tag_cache
     end
 
-    series.each { |work_series| work_series.expire_caches(except_work_id: id) }
+    series.each(&:expire_caches)
 
     Work.expire_work_blurb_version(id)
     Work.flush_find_by_url_cache unless imported_from_url.blank?
@@ -604,8 +604,7 @@ class Work < ApplicationRecord
   ########################################################################
 
   def set_revised_at(date=nil)
-    date ||= self.chapters.where(posted: true).maximum(:posted_at) ||
-             self.chapters.where(posted: true).maximum(:published_at) ||
+    date ||= self.chapters.where(posted: true).maximum('published_at') ||
              self.revised_at || self.created_at || Time.current
 
     if date.instance_of?(Date)
@@ -633,7 +632,9 @@ class Work < ApplicationRecord
     end
 
     if chapter.posted? && (self.new_record? || chapter.new_record? || chapter.posted_changed?)
-      self.set_revised_at(Time.current) # a new chapter is being posted, so most recent update is now
+      self.set_revised_at(chapter.published_at || Date.current)
+    elsif chapter.posted?
+      self.set_revised_at(Time.current)
     else
       # Calculate the most recent chapter publication date:
       max_date = self.chapters.where('id != ? AND posted = 1', chapter.id).maximum('published_at')

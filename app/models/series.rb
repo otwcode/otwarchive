@@ -147,13 +147,8 @@ class Series < ApplicationRecord
     pertinent_attributes = %w[id restricted hidden_by_admin]
     destroyed? || (saved_changes.keys & pertinent_attributes).present?
   end
-
-  # Timestamp of works should only apply to the singular work
-  # that was updates, not the entire series
-  def expire_caches(except_work_id: nil)
-    works_to_expire = self.works
-    works_to_expire = works_to_expire.where.not(id: except_work_id) if except_work_id
-    works_to_expire.pluck(:id).each { |work_id| Work.expire_work_blurb_version(work_id) }
+  def expire_caches
+    self.works.touch_all
   end
 
   def expire_byline_cache

@@ -65,21 +65,6 @@ describe Series do
     end
   end
 
-  describe "#expire_caches" do
-    it "expires work blurb caches without touching work timestamps" do
-      series.works = [unrestricted_work, restricted_work]
-      works = series.works.to_a
-      timestamps = works.map { |work| [work.id, work.reload.updated_at] }.to_h
-
-      expect(Work).to receive(:expire_work_blurb_version).with(unrestricted_work.id)
-      expect(Work).to receive(:expire_work_blurb_version).with(restricted_work.id)
-
-      travel(1.second) { series.expire_caches }
-
-      expect(works.map { |work| [work.id, work.reload.updated_at] }.to_h).to eq(timestamps)
-    end
-  end
-
   describe "#visible_word_count" do
     let(:hidden_work) { create(:work, hidden_by_admin: true) }
 

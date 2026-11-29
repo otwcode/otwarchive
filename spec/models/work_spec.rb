@@ -15,19 +15,19 @@ describe Work do
   end
 
   describe "#set_revised_at" do
-    it "uses the newest remaining chapter's post time after a chapter is deleted" do
+    it "uses the newest remaining chapter's publication date after a chapter is deleted" do
       work = create(:work)
       earlier_chapter = work.first_chapter
       later_chapter = create(:chapter, work: work, position: 2)
-      earlier_posted_at = 2.days.ago.change(usec: 0)
-      later_posted_at = 1.day.ago.change(usec: 0)
-      earlier_chapter.update_column(:posted_at, earlier_posted_at)
-      later_chapter.update_column(:posted_at, later_posted_at)
+      earlier_published_at = 2.days.ago.to_date
+      later_published_at = 1.day.ago.to_date
+      earlier_chapter.update_column(:published_at, earlier_published_at)
+      later_chapter.update_column(:published_at, later_published_at)
 
       later_chapter.destroy!
       work.set_revised_at
 
-      expect(work.revised_at).to eq(earlier_posted_at)
+      expect(work.revised_at).to eq(earlier_published_at.to_time(:utc).noon)
     end
   end
 
