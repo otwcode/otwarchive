@@ -655,6 +655,8 @@ Rails.application.routes.draw do
   end
 
   # Redirects for moved help files
+  get "/help/bookmark-search-date-updated-help", to: redirect("/help/bookmarks_search_date_updated")
+  get "/help/bookmark-search-type-help", to: redirect("/help/bookmarks_search_type")
   get "/help/chapter-title.html", to: redirect("/help/chapters_title")
   get "/help/add-collectible-to-collection.html", to: redirect("/help/collectibles_add_to_collection")
   get "/help/csv-download.html", to: redirect("/help/csv_download")

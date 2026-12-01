@@ -706,6 +706,8 @@ en:
         works: Works
       recent_bookmarks_html: These are some of the latest bookmarks created on the Archive. To find more bookmarks, %{choose_fandom_link} or %{advanced_search_link}.
     search_form:
+      bookmarks_search_date_updated_help_title: Bookmark search date updated help
+      bookmarks_search_type_help_title: Bookmark search type help
       word_count: Word count
   challenge:
     gift_exchange:
@@ -1229,6 +1231,25 @@ en:
         status_page: status page
         tumblr: ao3org
   help:
+    bookmarks_search_date_updated:
+      description: 'Specify a range of times to find bookmarked items that were posted or updated during that time frame: works with new chapters, for example, or series with new works. If a work was backdated by its creator (i.e. had a different publication date set when it was uploaded to the Archive), that date will be used for this search.'
+      example:
+        examples_header: 'Examples:'
+        greater_than:
+          description: will find bookmarks of works that were posted or updated more than three years ago
+          header: "> 3 years ago"
+        less_than:
+          description: will find bookmarks of works that were posted or updated within the past three days
+          header: "< 3 days ago"
+        range:
+          description: will find bookmarks of works that were posted or updated between 3 and 9 months ago
+          header: 3-9 months ago
+      guidance: You can search by year, month, week, day, or hour.
+      page_heading: 'Bookmark Search: Date Updated'
+      page_note: The "ago" is optional. Note that "1 day ago" is not a range, and would only find items updated at this exact instant yesterday. Create a range instead.
+    bookmarks_search_type:
+      description: Select the type of bookmarked item to limit your search results to Work, Series, or External Work. Note that selecting External Work will return any bookmarks for works hosted off the Archive.
+      page_heading: 'Bookmark Search: Type'
     chapters_title:
       description: You can add a chapter title, but it's not required.
       page_heading: Chapter Title
