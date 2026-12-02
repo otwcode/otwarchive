@@ -431,8 +431,10 @@ Feature: Edit chapters
       And I post the work "OP's Work"
     When I view the work "OP's Work"
       And I follow "Add Chapter"
-      And I fill in "content" with "Chapter by both pseuds"
+      And I fill in "content" with "Both pseuds wrote this chapter."
       And I select "second_pseud" from "Creator/Pseud(s)"
+      # Expire cached byline
+      And it is currently 1 second from now
       And I post the chapter
     Then I should see "Chapter has been posted!"
     # The work was posted with only the default pseud, so second_pseud shows up
