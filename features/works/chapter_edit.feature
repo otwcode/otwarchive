@@ -423,6 +423,33 @@ Feature: Edit chapters
     Then I should see "Remove Me As Chapter Co-Creator"
 
 
+  Scenario: The option to remove yourself as a co-creator should not be
+  included for chapters co-created only by multiple pseuds of your own
+
+    Given I am logged in as "originalposter"
+      And "originalposter" creates the pseud "second_pseud"
+      And I post the work "OP's Work"
+    When I view the work "OP's Work"
+      And I follow "Add Chapter"
+      And I fill in "content" with "Chapter by both pseuds"
+      And I select "second_pseud" from "Creator/Pseud(s)"
+      And I post the chapter
+    Then I should see "Chapter has been posted!"
+    # The work was posted with only the default pseud, so second_pseud shows up
+    # in the work byline only if the chapter lists it. The "Chapter by" line is
+    # hidden only when the chapter's creators match the work's, so together these
+    # confirm the chapter has both pseuds (not just one of them).
+      And I should see "originalposter, second_pseud (originalposter)"
+      And I should not see "Chapter by"
+    When I follow "Edit Chapter"
+    Then I should not see "Remove Me As Chapter Co-Creator"
+    When I view the work "OP's Work"
+      And I follow "Edit"
+      And I follow "Manage Chapters"
+    Then the Remove Me As Chapter Co-Creator option should not be on the 1st chapter
+      And the Remove Me As Chapter Co-Creator option should not be on the 2nd chapter
+
+
   Scenario: You should be able to edit a chapter you are not already co-creator
   of, and you will be added to the chapter as a co-creator and your changes will
   be saved
