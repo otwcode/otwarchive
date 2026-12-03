@@ -65,7 +65,7 @@ class Series < ApplicationRecord
   end
 
   def works_in_order
-    works.order("serial_works.position")
+    works.order("works.revised_at": :desc)
   end
 
   # Get the filters for the works in this series
