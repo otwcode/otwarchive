@@ -32,13 +32,8 @@ Feature: Edit Multiple Works
   Scenario: Deleting multiple works with no works selected redirects to the show multiple works page with an error message
     Given I am logged in as "author"
       And I post the work "Glorious" with fandom "SGA"
-      And I post the work "Excellent" with fandom "Star Trek"
-      And I post the work "Lovely" with fandom "Steven Universe"
-      And I go to author's works page
-    When I follow "Edit Works"
-    Then I should see the page title "Edit Multiple Works"
-      And I should see "Edit Multiple Works"
-      And I press "Delete"
+      And I go to author's edit multiple works page
+    When I press "Delete"
     Then I should see "Please select at least one work to delete."
       And I should see the page title "Edit Multiple Works"
 
@@ -74,13 +69,8 @@ Feature: Edit Multiple Works
   Scenario: Editing multiple works with no works selected redirects to the show multiple works page with an error message
     Given I am logged in as "author"
       And I post the work "Glorious" with fandom "SGA"
-      And I post the work "Excellent" with fandom "Star Trek"
-      And I post the work "Lovely" with fandom "Steven Universe"
-      And I go to author's works page
-    When I follow "Edit Works"
-    Then I should see the page title "Edit Multiple Works"
-      And I should see "Edit Multiple Works"
-      And I press "Edit"
+      And I go to author's edit multiple works page
+    When I press "Edit"
     Then I should see "Please select at least one work to edit."
       And I should see the page title "Edit Multiple Works"
 
@@ -299,12 +289,7 @@ Feature: Edit Multiple Works
   Scenario: Orphaning multiple works with no works selected redirects to the show multiple works page with an error message
     Given I am logged in as "author"
       And I post the work "Glorious" with fandom "SGA"
-      And I post the work "Excellent" with fandom "Star Trek"
-      And I post the work "Lovely" with fandom "Steven Universe"
-      And I go to author's works page
-    When I follow "Edit Works"
-    Then I should see the page title "Edit Multiple Works"
-      And I should see "Edit Multiple Works"
-      And I press "Orphan"
+      And I go to author's edit multiple works page
+    When I press "Orphan"
     Then I should see "Please select at least one work to orphan."
       And I should see the page title "Edit Multiple Works"
