@@ -126,8 +126,7 @@ class CommentsController < ApplicationController
     return unless parent.respond_to?(:posted) && !parent.posted
 
     flash[:error] = t("comments.check_modify_parent.draft")
-    parent_path = parent.is_a?(AdminPost) ? admin_post_path(parent) : work_path(parent)
-    redirect_to parent_path
+    redirect_to parent
   end
 
   def find_parent
