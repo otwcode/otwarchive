@@ -668,38 +668,25 @@ class StoryParser
     notes = ""
 
     body = @doc.css("body")
-    title = @doc.css("title").inner_html.gsub /\s*on deviantart$/i, ""
+    title = body.css("h1").inner_text
 
-    # Find the image (original size) if it's art
-    image_full = body.css("div.dev-view-deviation img.dev-content-full")
-    unless image_full[0].nil?
-      storytext = "<center><img src=\"#{image_full[0]["src"]}\"></center>"
-    end
+    # Find the image if it's art
+    image_full = body.css("img[property='contentUrl']")
+    storytext = "<center><img src=\"#{image_full[0]['src']}\"></center>" unless image_full.first.nil?
 
-    # Find the fic text if it's fic (needs the id for disambiguation, the "deviantART loves you" bit in the footer has the same class path)
-    text_table = body.css(".grf-indent > div:nth-child(1)")[0]
-    unless text_table.nil?
-      # Try to remove some metadata (title and author) from the work's text, if possible
-      # Try to remove the title: if it exists, and if it's the same as the browser title
-      if text_table.css("h1")[0].present? && title && title.match(text_table.css("h1")[0].text)
-        text_table.css("h1")[0].remove
-      end
-
-      # Try to remove the author: if it exists, and if it follows a certain pattern
-      if text_table.css("small")[0].present? && text_table.css("small")[0].inner_html.match(/by ~.*?<a class="u" href=/m)
-        text_table.css("small")[0].remove
-      end
-      storytext = text_table.inner_html
-    end
+    # Find the fic text if it's fic
+    storytext = body.css("section.HiQtsh > div").inner_html unless body.css("section.HiQtsh > div").empty?
 
     # cleanup the text
     storytext.gsub!(%r{<br\s*\/?>}i, "\n") # replace the breaks with newlines
     storytext = clean_storytext(storytext)
     work_params[:chapter_attributes][:content] = storytext
 
-    # Find the notes
-    content_divs = body.css("div.text-ctrl div.text")
-    notes = content_divs[0].inner_html unless content_divs[0].nil?
+    # Find the notes if it's art
+    notes = body.css("#description > div").inner_html unless body.css("#description").empty?
+
+    # Find the notes if it's fic
+    notes = body.css("div.Dhcrk6.f8SEy6 div.qhcw8a").inner_html unless body.css("div.Dhcrk6.f8SEy6 div.qhcw8a").empty?
 
     # cleanup the notes
     notes.gsub!(%r{<br\s*\/?>}i, "\n") # replace the breaks with newlines
@@ -709,20 +696,12 @@ class StoryParser
     work_params.merge!(scan_text_for_meta(notes, detect_tags))
     work_params[:title] = title
 
-    body.css("div.dev-title-container h1 a").each do |node|
-      if node["class"] != "u"
-        work_params[:title] = node.inner_html
-      end
-    end
-
     tags = []
-    @doc.css("div.dev-about-cat-cc a.h").each { |node| tags << node.inner_html }
+    body.css("a[data-tagname]").each { |node| tags << node.inner_html }
     work_params[:freeform_string] = clean_tags(tags.join(ArchiveConfig.DELIMITER_FOR_OUTPUT))
 
-    details = @doc.css("div.dev-right-bar-content span[title]")
-    unless details[0].nil?
-      work_params[:revised_at] = convert_revised_at(details[0].inner_text)
-    end
+    details = body.css("div.RfdXpN time")
+    work_params[:revised_at] = convert_revised_at(details.first.inner_text) unless details.first.nil?
 
     work_params
   end
