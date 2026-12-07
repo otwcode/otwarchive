@@ -21,8 +21,8 @@ Feature: Import Works from deviantart
       And I should see "but they were definitely helpful" within "div.notes"
       But I should not see "Description" within "div.notes"
       And I should not see "deviant"
-      And I should not see "Visit the Artist"
-      And I should not see "Download Image"
+      And I should not see "Add to Favourites"
+      And I should not see "Comment" within "#chapters"
     When I press "Post"
     Then I should see "Work was successfully posted."
     When I am on cosomeone's user page
@@ -46,8 +46,8 @@ Feature: Import Works from deviantart
       And I should see "Complete with some paragraphs."
       And I should not see "deviant"
       And I should not see "AO3 testing text" within "#chapters"
-      And I should not see "Visit the Artist"
-      And I should not see "Download File"
+      And I should not see "Add to Favourites"
+      And I should not see "Comment" within "#chapters"
     When I press "Post"
     Then I should see "Work was successfully posted."
     When I am on cosomeone's user page

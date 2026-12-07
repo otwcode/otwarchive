@@ -675,7 +675,7 @@ class StoryParser
     storytext = "<center><img src=\"#{image_full[0]['src']}\"></center>" unless image_full.first.nil?
 
     # Find the fic text if it's fic
-    storytext = body.css("section.HiQtsh > div").inner_html unless body.css("section.HiQtsh > div").empty?
+    storytext = body.css("section.HiQtsh > div > div").inner_html unless body.css("section.HiQtsh > div").empty?
 
     # cleanup the text
     storytext.gsub!(%r{<br\s*\/?>}i, "\n") # replace the breaks with newlines
@@ -683,7 +683,7 @@ class StoryParser
     work_params[:chapter_attributes][:content] = storytext
 
     # Find the notes if it's art
-    notes = body.css("#description > div").inner_html unless body.css("#description").empty?
+    notes = body.css("#description > div > div").inner_html unless body.css("#description").empty?
 
     # Find the notes if it's fic
     notes = body.css("div.Dhcrk6.f8SEy6 div.qhcw8a").inner_html unless body.css("div.Dhcrk6.f8SEy6 div.qhcw8a").empty?
