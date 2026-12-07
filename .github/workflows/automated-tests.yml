@@ -17,7 +17,7 @@ concurrency:
 jobs:
   automated-tests:
     name: ${{ matrix.tests.command }} ${{ matrix.tests.arguments }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     env:
@@ -63,15 +63,12 @@ jobs:
             arguments: spec/models
           - command: rspec
             arguments: --exclude-pattern 'spec/{controllers,models}/**/*.rb'
-            libvips: true
           - command: cucumber
             arguments: features/admins
-            libvips: true
           - command: cucumber
             arguments: features/bookmarks
           - command: cucumber
             arguments: features/collections
-            libvips: true
           - command: cucumber
             arguments: features/comments_and_kudos
           - command: cucumber
@@ -81,10 +78,8 @@ jobs:
             vcr: true
           - command: cucumber
             arguments: features/other_a
-            libvips: true
           - command: cucumber
             arguments: features/other_b
-            libvips: true
           - command: cucumber
             arguments: features/prompt_memes_a
           - command: cucumber
@@ -142,11 +137,6 @@ jobs:
           restore-keys: |
             cassette-library-${{ hashFiles(matrix.tests.arguments) }}-
 
-      - name: Install libvips for image processing
-        if: ${{ matrix.tests.libvips }}
-        run: sudo apt-get install -y libvips-dev
-        timeout-minutes: 5
-
       - name: Set up Ruby and run bundle install
         uses: ruby/setup-ruby@v1
         with:
@@ -156,7 +146,7 @@ jobs:
         run: |
           cp config/gh-actions/database.yml config/database.yml
           cp config/gh-actions/redis.yml config/redis.yml
-          cp config/gh-actions/local.yml config/local.yml
+          cat config/gh-actions/local.yml > config/local.yml
 
       - name: Set transaction isolation level
         run: ./script/gh-actions/configure_database.sh
