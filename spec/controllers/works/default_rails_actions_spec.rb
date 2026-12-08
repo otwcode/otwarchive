@@ -621,7 +621,7 @@ describe WorksController, work_search: true do
       end
     end
 
-    context "filtering" do
+    context "when filtering" do
       let!(:to_filter) { create(:canonical_fandom) }
       let!(:work_with_tag) { create(:work, fandom_string: "#{fandom.name},#{to_filter.name}") }
 
@@ -629,32 +629,34 @@ describe WorksController, work_search: true do
         run_all_indexing_jobs
       end
 
-      context "with an include filters" do
-        it "doesn't returns works without the tag" do
+      context "with an include filter" do
+        it "doesn't return works without the tag" do
           get :index, params: { include_work_search: { freeform_ids: [to_filter.id] }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
           expect(assigns(:works).items).to include(work_with_tag)
           expect(assigns(:works).items).not_to include(work)
         end
       end
 
-      context "with invalid include filters" do
+      context "with an invalid include filter" do
         it "discards the invalid filter" do
+          # config.action_controller.action_on_unpermitted_parameters: test env raises exception, prod discards
           expect do
             get :index, params: { include_work_search: { freeform_ids: { "0": to_filter.id } }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
           end.to raise_exception(ActionController::UnpermittedParameters)
         end
       end
 
-      context "with an exclude filters" do
-        it "doesn't returns works with the tag" do
+      context "with an exclude filter" do
+        it "doesn't return works with the tag" do
           get :index, params: { exclude_work_search: { freeform_ids: [to_filter.id] }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
           expect(assigns(:works).items).not_to include(work_with_tag)
           expect(assigns(:works).items).to include(work)
         end
       end
 
-      context "with invalid exclude filters" do
+      context "with an invalid exclude filter" do
         it "discards the invalid filter" do
+          # config.action_controller.action_on_unpermitted_parameters: test env raises exception, prod discards
           expect do
             get :index, params: { exclude_work_search: { freeform_ids: { "0": to_filter.id } }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
           end.to raise_exception(ActionController::UnpermittedParameters)
