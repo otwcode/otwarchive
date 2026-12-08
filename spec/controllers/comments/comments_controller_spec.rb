@@ -83,6 +83,13 @@ describe CommentsController do
       expect(flash[:error]).to be_nil
       expect(response).to redirect_to(comment_path(unreviewed_comment, anchor: "comments"))
     end
+
+    context "when no commentable is given" do
+      it "raises a 404" do
+        expect { get :hide_comments }
+          .to raise_error(ActiveRecord::RecordNotFound)
+      end
+    end
   end
 
   describe "GET #cancel_comment_delete" do
