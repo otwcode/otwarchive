@@ -31,7 +31,7 @@ jobs:
 
     services:
       database:
-        image: mariadb:10.5.4-focal
+        image: mariadb:10.5.4-focal@sha256:35d51577112c983a6d3384a39f8349b58b0d25d6ddaa59d34a491d9570d435bb
         env:
           MYSQL_ROOT_PASSWORD: password
           MYSQL_DATABASE: otwarchive_test
@@ -39,7 +39,7 @@ jobs:
           - 3306:3306
 
       elasticsearch:
-        image: docker.elastic.co/elasticsearch/elasticsearch:9.3.0
+        image: docker.elastic.co/elasticsearch/elasticsearch:9.3.0@sha256:4f6bdcb742e892539c6ac49b0dd3e4e182e90218546e8c6a22db378c344acb60
         ports:
           - 9200:9200
         options: >-
@@ -47,7 +47,7 @@ jobs:
           -e="xpack.security.enabled=false"
 
       memcached:
-        image: memcached:1.5
+        image: memcached:1.5@sha256:15e0ee1c1c98912a88eaded604a1f185b17b92d5958631b6f90f8e6372857c7a
         ports:
           - 11211:11211
 
