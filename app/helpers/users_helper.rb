@@ -20,9 +20,16 @@ module UsersHelper
     user.pseuds.collect(&:name).join(', ')
   end
 
-  def icon_display
+  def icon_display(user = nil, pseud = nil)
     icon = "/images/skins/iconsets/default/icon_user.png"
-    image_tag(icon, class: "icon", alt: "Generic pseud icon", skip_pipeline: true)
+    image = image_tag(icon, class: "icon", alt: "Generic pseud icon", skip_pipeline: true)
+
+    if user
+      path = (pseud ? user_pseud_path(pseud.user, pseud) : user_path(user))
+      return link_to(image, path)
+    end
+
+    image
   end
 
   # Prints coauthors
