@@ -102,7 +102,7 @@ GEM
       uri (>= 0.13.1)
     acts_as_list (0.9.19)
       activerecord (>= 3.0)
-    addressable (2.9.2)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     after_commit_everywhere (1.6.0)
       activerecord (>= 4.2)
@@ -428,7 +428,7 @@ GEM
     psych (5.2.6)
       date
       stringio
-    public_suffix (7.0.5)
+    public_suffix (7.1.0)
     puma (7.2.3)
       nio4r (~> 2.0)
     puma_worker_killer (1.0.0)
