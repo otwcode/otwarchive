@@ -1,6 +1,13 @@
 require_relative "boot"
 
-require "rails/all"
+require "rails"
+require "active_model/railtie"
+require "active_job/railtie"
+require "active_record/railtie"
+require "action_controller/railtie"
+require "action_mailer/railtie"
+require "action_view/railtie"
+require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -10,8 +17,18 @@ module Otwarchive
   class Application < Rails::Application
     app_config = YAML.safe_load_file(Rails.root.join("config/config.yml"))
     app_config.merge!(YAML.safe_load_file(Rails.root.join("config/local.yml"))) if File.exist?(Rails.root.join("config/local.yml"))
+    if ENV["SECRETS_FROM_STDIN"] && !$stdin.tty?
+      injected = YAML.safe_load($stdin.read) || {}
+      app_config.merge!(injected)
+      # Reset fd 0 to /dev/null
+      $stdin.reopen(File::NULL, "r")
+    end
     ::ArchiveConfig = OpenStruct.new(app_config)
 
+    # If the secrets didn't load properly, bail before we save messed up data to
+    # the database
+    raise "Encryption keys not loaded" unless ArchiveConfig.SESSION_SECRET && ArchiveConfig.ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+    
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
@@ -23,6 +40,8 @@ module Otwarchive
     # in config/environments, which are processed later.
 
     config.load_defaults 8.1
+
+    config.active_support.message_serializer = :json
 
     %w[
       app/models/challenge_models
@@ -136,18 +155,6 @@ module Otwarchive
                                                   authentication: ArchiveConfig.SMTP_AUTHENTICATION
                                                 })
     end
-
-    # Disable ActiveStorage things that we don't need and can hit the DB hard
-    config.active_storage.analyzers = []
-    config.active_storage.previewers = []
-
-    # Set ActiveStorage queue name
-    config.active_storage.queues.mirror = :active_storage
-    config.active_storage.queues.preview_image = :active_storage
-    config.active_storage.queues.purge = :active_storage
-    config.active_storage.queues.transform = :active_storage
-
-    config.active_storage.web_image_content_types = %w[image/png image/jpeg image/gif]
 
     # Use secret from archive config
     config.secret_key_base = ArchiveConfig.SESSION_SECRET
