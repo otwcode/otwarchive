@@ -11,6 +11,8 @@ on:
 
 concurrency: one-deploy-at-a-time
 
+permissions: {}
+
 jobs:
   deploy:
     runs-on: ubuntu-24.04

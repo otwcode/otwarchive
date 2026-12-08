@@ -6,6 +6,8 @@ on:
       - main
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   en-keys-to-remove:
     if: github.head_ref == 'phrase-translations'

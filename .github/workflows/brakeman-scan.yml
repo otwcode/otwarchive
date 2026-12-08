@@ -17,6 +17,9 @@ on:
     - cron: '26 2 * * 1'
   workflow_dispatch:
 
+permissions:
+  code-quality: write
+
 jobs:
   brakeman-scan:
     name: Brakeman Scan
