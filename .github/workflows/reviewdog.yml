@@ -16,15 +16,15 @@ jobs:
       BUNDLE_ONLY: linters
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.348.0
         with:
           bundler-cache: true
 
       - name: rubocop
-        uses: reviewdog/action-rubocop@3ed4a947f3051b184d27eac7ac903d3fe68563ed
+        uses: reviewdog/action-rubocop@v2.23.0
         with:
           use_bundler: true
           reporter: github-pr-check
@@ -39,15 +39,15 @@ jobs:
       BUNDLE_ONLY: linters
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.348.0
         with:
           bundler-cache: true
 
       - name: erb_lint
-        uses: otwcode/action-erblint@ece7c46883ef6a311194b9be3e6a2837945898e7
+        uses: otwcode/action-erblint@patch/f830853
         with:
           use_bundler: true
           reporter: github-pr-check

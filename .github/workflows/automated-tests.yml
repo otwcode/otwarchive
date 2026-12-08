@@ -100,7 +100,7 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Run apt-get update
         run: sudo apt-get update
@@ -119,7 +119,7 @@ jobs:
 
       - name: Cache VCR cassettes
         if: ${{ matrix.tests.vcr }}
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: features/cassette_library
 
@@ -138,7 +138,7 @@ jobs:
             cassette-library-${{ hashFiles(matrix.tests.arguments) }}-
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.348.0
         with:
           bundler-cache: true
 
@@ -158,7 +158,7 @@ jobs:
         run: bundle exec ${{ matrix.tests.command }} ${{ matrix.tests.arguments }}
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@v7.1.1
         with:
           # Optional for public repos. However, individual forks can set this
           # secret to reduce the chance of being rate-limited by GitHub.
@@ -169,7 +169,7 @@ jobs:
 
       - name: Upload failure screenshots
         if: ${{ failure() && matrix.tests.command == 'cucumber' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: test failures ${{ hashFiles('tmp/capybara/*') }}
           path: tmp/capybara
