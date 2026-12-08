@@ -8,7 +8,7 @@ class Admin::PasswordsController < Devise::PasswordsController
     admin = Admin.find_or_initialize_with_errors([:email], resource_params, :not_found)
 
     unless params[:admin][:email].to_s.match?(EmailFormatValidator.email_regex)
-      flash[:error] = t(".invalid_email")
+      flash[:error] = t('.invalid_email')
       redirect_to new_admin_password_path and return
     end
 
