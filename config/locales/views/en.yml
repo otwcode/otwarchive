@@ -3474,7 +3474,7 @@ en:
       change_email: Change Email
       change_password: Change Password
       change_username: Change Username
-      edit_default_pseud_and_icon: Edit Default Pseud and Icon
+      edit_default_pseud: Edit Default Pseud
       edit_my_profile: Edit My Profile
       edit_profile: Edit Profile
     header_navigation:

@@ -40,7 +40,7 @@ end
 
 When "I fill in details of my default pseud" do
   step("I want to edit my profile")
-  click_link("Edit Default Pseud and Icon")
+  click_link("Edit Default Pseud")
   fill_in("Description", with: "Description thingy")
   click_button("Update")
   step("I should see 'Pseud was successfully updated.'")
