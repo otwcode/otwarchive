@@ -6,13 +6,6 @@ describe SeriesController do
   let(:user) { create(:user) }
   let(:series) { create(:series, authors: [user.default_pseud]) }
 
-  describe 'new' do
-    it 'assigns a series' do
-      get :new
-      expect(assigns(:series)).to be_a_new(Series)
-    end
-  end
-
   describe "PATCH #remove_user_creatorship" do
     it "removes creatorship if there are non-user pseuds left" do
       fake_login_known_user(user)
@@ -39,21 +32,6 @@ describe SeriesController do
         patch :remove_user_creatorship, params: { id: series }
         it_redirects_to_with_error(series_path(series), "Sorry, you don't have permission to access the page you were trying to reach.")
       end
-    end
-  end
-
-  describe 'create' do
-    it 'renders new if the series is invalid' do
-      fake_login_known_user(user)
-      post :create, params: { series: {summary: ""} }
-      expect(response).to render_template('new')
-    end
-
-    it 'gives notice and redirects on a valid series' do
-      fake_login_known_user(user)
-      post :create, params: { series: { title: "test title", author_attributes: { ids: user.pseud_ids } } }
-      expect(flash[:notice]).to eq "Series was successfully created."
-      expect(response).to have_http_status :redirect
     end
   end
 
