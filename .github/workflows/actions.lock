@@ -26,6 +26,9 @@ workflows:
         - 'otwcode/action-erblint@patch/f830853'
         - 'reviewdog/action-rubocop@v2.23.0'
         - 'ruby/setup-ruby@v1.348.0'
+    '.github/workflows/verify-lock.yaml.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'github/gh-actions-lock@verify/v0.5.1'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -69,6 +72,11 @@ dependencies:
         commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
         owner_id: 9919
         repo_id: 259445878
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
     'otwcode/action-erblint@patch/f830853':
         ref: 'patch/f830853'
         commit: 'sha1-ece7c46883ef6a311194b9be3e6a2837945898e7'
