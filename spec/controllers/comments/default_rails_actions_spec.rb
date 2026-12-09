@@ -28,8 +28,8 @@ describe CommentsController do
     it "redirects to the admin post if it is a draft" do
       admin_post = create(:admin_post, :draft)
       get :new, params: { admin_post_id: admin_post.id }
-      expect(response).to redirect_to(admin_post_path(admin_post))
-      expect(flash[:error]).to eq(I18n.t("comments.check_modify_parent.draft"))
+      it_redirects_to_with_error(admin_post_path(admin_post),
+                                 "Sorry, you can't comment on a draft.")
     end
 
     context "when the commentable is a valid tag" do
