@@ -11,11 +11,12 @@ on:
 
 concurrency: one-deploy-at-a-time
 
-permissions: {}
+permissions:
+  deployments: write
 
 jobs:
   deploy:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     environment: ${{ inputs.environment || 'staging' }}
 
