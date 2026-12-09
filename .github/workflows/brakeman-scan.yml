@@ -17,6 +17,9 @@ on:
     - cron: '26 2 * * 1'
   workflow_dispatch:
 
+permissions:
+  code-quality: write
+
 jobs:
   brakeman-scan:
     name: Brakeman Scan
@@ -25,10 +28,10 @@ jobs:
     steps:
     # Checkout the repository to the GitHub Actions runner
     - name: Checkout
-      uses: actions/checkout@v7
+      uses: actions/checkout@v7.0.1
 
     - name: Setup Ruby and run bundle install
-      uses: ruby/setup-ruby@v1
+      uses: ruby/setup-ruby@v1.348.0
       with:
         bundler-cache: true
 
@@ -40,6 +43,6 @@ jobs:
 
     # Upload the SARIF file generated in the previous step
     - name: Upload SARIF
-      uses: github/codeql-action/upload-sarif@v4
+      uses: github/codeql-action/upload-sarif@v4.39.5
       with:
         sarif_file: output.sarif.json

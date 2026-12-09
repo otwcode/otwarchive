@@ -6,6 +6,8 @@ on:
       - main
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   en-keys-to-remove:
     if: github.head_ref == 'phrase-translations'
@@ -15,10 +17,10 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.348.0
         with:
           bundler-cache: true
 
@@ -30,7 +32,7 @@ jobs:
 
       - name: Upload list of English keys that should be removed from Phrase
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: en-keys-to-remove
           path: en-keys-to-remove.txt
@@ -44,10 +46,10 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.348.0
         with:
           bundler-cache: true
 
@@ -56,7 +58,7 @@ jobs:
 
       - name: Upload list of unused locale keys
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: unused-keys
           path: unused-keys.txt
@@ -69,10 +71,10 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.348.0
         with:
           bundler-cache: true
 
@@ -81,7 +83,7 @@ jobs:
         continue-on-error: true
 
       - name: Upload yaml of inconsistent interpolations
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: inconsistent-interpolations
           path: inconsistent-interpolations.yml
