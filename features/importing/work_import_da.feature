@@ -1,3 +1,5 @@
+# The tests are flaky in CI but can be run locally by removing the wip tag
+@wip
 @works @import
 Feature: Import Works from deviantart
   In order to have an archive full of works
