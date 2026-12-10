@@ -3,6 +3,7 @@ require "spec_helper"
 
 describe WorksController do
   include LoginMacros
+  include RedirectExpectationHelper
 
   describe "import" do
     context "should return the right error messages" do
@@ -12,10 +13,37 @@ describe WorksController do
         fake_login_known_user(user)
       end
 
+      context "when importing is disabled" do
+        let(:admin_setting) { AdminSetting.first || AdminSetting.create }
+
+        before do
+          admin_setting.update_attribute(:importing_enabled, false)
+        end
+
+        it "errors and redirects to homepage" do
+          post :import
+          it_redirects_to_with_error(root_path, "Sorry, importing is currently disabled.")
+        end
+      end
+
       it "when urls are empty" do
         params = { urls: "" }
         get :import, params: params
         expect(flash[:error]).to eq "Did you want to enter a URL?"
+      end
+
+      context "when the work doesn't save" do
+        before do
+          WebMock.stub_request(:get, /import-site-without-tags/)
+            .to_return(status: 200,
+                       body: "stubbed response",
+                       headers: {})
+        end
+
+        it "shows an error message" do
+          get :import, params: { urls: "http://import-site-without-tags.net", language_id: "en", work: { fandom_string: "Testing" } }
+          expect(flash[:error]).to eq "We were only partially able to import this work and couldn't save it. Please review below!"
+        end
       end
 
       it "there is an external author name but importing_for_others is NOT turned on" do

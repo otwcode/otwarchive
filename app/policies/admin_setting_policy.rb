@@ -7,6 +7,7 @@ class AdminSettingPolicy < ApplicationPolicy
     "policy_and_abuse" => %i[
       hide_spam
       invite_from_queue_enabled
+      invite_from_queue_frequency
       invite_from_queue_number
       request_invite_enabled
       account_age_threshold_for_comment_spam_check
@@ -31,6 +32,7 @@ class AdminSettingPolicy < ApplicationPolicy
       request_invite_enabled
       suspend_filter_counts
       tag_wrangling_off
+      importing_enabled
     ],
     "support" => %i[disable_support_form disabled_support_form_text],
     "tag_wrangling" => %i[tag_wrangling_off]
