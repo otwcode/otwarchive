@@ -6,8 +6,13 @@ en:
       not_admin_denied: Please log in as admin
       page_access_denied: Sorry, only an authorized admin can access the page you were trying to reach.
     admin_invitations:
+      create:
+        no_email: Please enter an email address.
+        sent: An invitation was sent to %{email_address}
       find:
         user_not_found: No results were found. Try another search.
+      grant_invites_to_users:
+        invites_created: Invitations successfully created.
       invite_from_queue:
         success:
           one: "%{count} person from the invite queue is being invited."
@@ -28,6 +33,9 @@ en:
         banner_on: Setting banner back on for all users. This may take some time.
         minor_edit: Updating banner for users who have not already dismissed it. This may take some time.
         success: Banner successfully updated.
+    passwords:
+      create:
+        invalid_email: You must enter your email address.
     sessions:
       invalid_totp: Incorrect two-step verification code. If you no longer have access to your authenticator app, you can enter one of your backup codes instead.
     support_notices:
@@ -219,6 +227,8 @@ en:
       error: You have made too many requests in a short time period. Please wait a while before trying again. If you are receiving this error repeatedly, try browsing more slowly or loading fewer pages at a time.
     show:
       page_title: Comment %{comment_id} on %{name}
+    show_comments:
+      error: What did you want to show comments on?
     unfreeze:
       error: Sorry, that comment thread could not be unfrozen.
       permission_denied: Sorry, you don't have permission to unfreeze that comment thread.
@@ -246,6 +256,8 @@ en:
     index:
       choose_media: Please choose a media category to start browsing fandoms.
       collection_page_title: "%{collection_title} - Fandoms"
+    unassigned:
+      page_title: Unassigned Fandoms
   gifts:
     index:
       page_subtitle: "%{name} - Gifts"
@@ -334,9 +346,13 @@ en:
     update_positions:
       success: Question order has been successfully updated.
   readings:
+    check_history_enabled:
+      history_disabled_warning: You have reading history disabled in your preferences. Change it below if you'd like us to keep track of it.
     clear:
       error: There were problems deleting your history. Please try again later.
       success: Your history is now cleared.
+    destroy:
+      success: Work successfully deleted from your history.
     index:
       history_page_title: "%{username} - History"
       marked_for_later_page_title: "%{username} - Marked for Later"
@@ -353,6 +369,8 @@ en:
     index:
       public_site_page_title: Public Site Skins
       public_work_page_title: Public Work Skins
+      site_page_title: "%{username} - Site Skins"
+      work_page_title: "%{username} - Work Skins"
     preview:
       cannot_preview: Sorry, you can't preview that skin.
       remove_skin: Go back or follow any link to remove the skin.
@@ -365,7 +383,7 @@ en:
       success_html: You're now using the %{skin_title} skin. This will last for 2 weeks even if you close your browser. If you'd like to keep it longer, go to the %{skin_page_link} and select the "Use" button at the bottom of the page.
   stats:
     index:
-      page_title: "%{username} - Stats"
+      page_title: "%{username} - Statistics"
   subscriptions:
     delete_all:
       error: There were problems deleting your subscriptions.
@@ -384,6 +402,9 @@ en:
   tags:
     index:
       collection_page_title: "%{collection_title} - Tags"
+  user_invite_requests:
+    new:
+      page_title: Request Invitations
   users:
     change_email:
       page_title: Change Email
@@ -444,6 +465,7 @@ en:
       page_title: "%{username} - Drafts"
     edit_tags:
       page_title: Edit Work Tags
+    importing_disabled: Sorry, importing is currently disabled.
     moderated_collections_message_html:
       one: You have submitted your work to the moderated collection '%{collections}'. It will not become a part of the collection until it has been approved by a moderator.
       other: You have submitted your work to moderated collections (%{collections}). It will not become a part of those collections until it has been approved by a moderator.

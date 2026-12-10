@@ -54,15 +54,15 @@ Given "admin {string} has TOTP 2FA enabled" do |login|
   admin.enable_totp!
 end
 
-Given /^basic languages$/ do
+Given "basic languages" do
   Language.default
-  german = Language.find_or_create_by(short: "DE", name: "Deutsch", support_available: true, abuse_support_available: true)
+  german = Language.find_or_create_by(short: "DE", name: "Deutsch", sortable_name: "Deutsch", support_available: true, abuse_support_available: true)
   Locale.create(iso: "de", name: "Deutsch", language: german)
 end
 
-Given /^Persian language$/ do
+Given "Persian language" do
   Language.default
-  persian = Language.find_or_create_by(short: "fa", name: "Persian", support_available: true, abuse_support_available: true)
+  persian = Language.find_or_create_by(short: "fa", name: "Persian", sortable_name: "Farsi", support_available: true, abuse_support_available: true)
   Locale.create(iso: "fa", name: "Persian", language: persian)
 end
 
@@ -129,6 +129,13 @@ Given "comment count threshold for comment rate limit is set to {int}" do |count
   step("I am logged in as a super admin")
   visit(admin_settings_path)
   fill_in("admin_setting_comment_count_threshold_for_comment_rate_limit", with: count)
+  click_button("Update")
+end
+
+Given "work importing is disabled" do
+  step("I am logged in as a super admin")
+  visit(admin_settings_path)
+  uncheck("admin_setting_importing_enabled")
   click_button("Update")
 end
 
@@ -244,6 +251,10 @@ end
 Given "comment moderation on the admin post {string} is enabled" do |title|
   admin_post = AdminPost.find_by!(title: title)
   admin_post.update_attribute(:moderated_commenting_enabled, true)
+end
+
+When "there is/are {int} admin post(s) per page" do |amount|
+  allow_any_instance_of(ApplicationController).to receive(:pagy_get_limit).and_return(amount)
 end
 
 Given "an abuse ticket ID exists" do

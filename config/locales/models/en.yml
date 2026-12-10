@@ -37,6 +37,9 @@ en:
         pseud_id: Pseud
       external_work:
         author: Creator
+        summary: Summary
+        title: Title
+        url: URL
         user_defined_tags_count: Fandom, relationship, and character tags
       gift_exchange:
         offers_num_allowed: Number of offers allowed per sign-up
@@ -79,6 +82,10 @@ en:
       work/chapters:
         base: 'Invalid chapter:'
         content: Content
+        endnotes: Chapters end notes
+        notes: Chapters notes
+        summary: Chapters summary
+        title: Chapters title
       work/creatorships:
         base: 'Invalid creator:'
         pseud_id: Pseud
@@ -123,6 +130,32 @@ en:
               required: can't be blank
         bookmark/collection_items:
           format: "%{message}"
+        chapter:
+          attributes:
+            content:
+              too_long:
+                one: cannot be more than %{count} character long.
+                other: cannot be more than %{count} characters long.
+              too_short:
+                one: must be at least %{count} character long.
+                other: must be at least %{count} characters long.
+            endnotes:
+              too_long:
+                one: must be less than %{count} character long.
+                other: must be less than %{count} characters long.
+            notes:
+              too_long:
+                one: must be less than %{count} character long.
+                other: must be less than %{count} characters long.
+            summary:
+              too_long:
+                one: must be less than %{count} character long.
+                other: must be less than %{count} characters long.
+            title:
+              too_long:
+                one: must be less than %{count} character long.
+                other: must be less than %{count} characters long.
+          future_published_at: Publication date can't be in the future.
         collection:
           attributes:
             description:
@@ -130,16 +163,7 @@ en:
                 one: must be less than %{count} character long.
                 other: must be less than %{count} characters long.
             header_image_url:
-              invalid: can only point to a gif, jpg, jpeg, or png file.
               invalid_url: is not a valid URL.
-            icon_alt_text:
-              too_long:
-                one: must be less than %{count} character long.
-                other: must be less than %{count} characters long.
-            icon_comment_text:
-              too_long:
-                one: must be less than %{count} character long.
-                other: must be less than %{count} characters long.
             name:
               blank: "^Please enter a name for your collection."
               invalid: must begin and end with a letter or number; it may also contain underscores. It may not contain any other characters, including spaces.
@@ -195,6 +219,21 @@ en:
               taken: is already listed as a creator.
         external_work:
           attributes:
+            author:
+              too_long:
+                one: must be less than %{count} character long.
+                other: must be less than %{count} characters long.
+            summary:
+              too_long:
+                one: must be less than %{count} character long.
+                other: must be less than %{count} characters long.
+            title:
+              too_long:
+                one: must be less than %{count} character long.
+                other: must be less than %{count} characters long.
+              too_short:
+                one: must be at least %{count} character long.
+                other: must be at least %{count} characters long.
             user_defined_tags_count:
               at_most: must not add up to more than %{count}. You have entered %{value} of these tags, so you must remove %{diff} of them.
         gift_exchange:
@@ -259,8 +298,8 @@ en:
           attributes:
             parent:
               blank: The work you listed as an inspiration does not seem to exist.
+              invalid: This work cannot be listed as an inspiration.
               not_work: Only a link to a work can be listed as an inspiration.
-              protected: You can't use the related works function to cite works by the protected user %{login}.
           format: "%{message}"
         skin:
           archive_in_title: Sorry, titles including the word 'Archive' are reserved for official skins.
@@ -272,7 +311,6 @@ en:
           font_face: We don't allow the @font-face feature.
           invalid_custom_property_name: The %{property} custom property in %{selectors} has an invalid name. Names can contain lowercase letters (a-z) in the English alphabet, numerals zero to nine (0-9), dashes (-), and underscores (_).
           invalid_media: We don't currently support the media type %{media}, sorry! If we should, please let Support know.
-          no_public_preview: You need to upload a screencap if you want to share your skin.
           no_rules_for_selectors: There don't seem to be any rules for %{selectors}.
           no_valid_css: We couldn't find any valid CSS rules in that code.
           no_valid_css_for_selectors: The code for %{selectors} doesn't seem to be a valid CSS rule.
@@ -398,9 +436,6 @@ en:
       none: "- None -"
   errors:
     attributes:
-      icon:
-        invalid_format: content type is invalid
-        too_large: file size must be less than %{maximum_size}
       ticket_number:
         closed_ticket: must not be closed.
         invalid_department: must be in your department.
