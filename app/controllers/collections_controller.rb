@@ -144,6 +144,12 @@ class CollectionsController < ApplicationController
       @challenge_type = params[:challenge_type]
       render action: "new"
     end
+  rescue ActiveRecord::RecordNotUnique
+    # If we pass Rails validations but get rejected by database unique
+    # indices, validate again to show the usual duplicate error message.
+    @collection.validate
+    @challenge_type = params[:challenge_type]
+    render action: "new"
   end
 
   def update
