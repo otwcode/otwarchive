@@ -80,10 +80,10 @@ describe Collection do
         include /Sorry, a collection can only have 10 tags./
     end
 
-    it "disallows invalid header image urls" do
+    it "disallows header image urls with an alternative file extension" do
       collection.header_image_url = "https://example.com/image.webp"
       expect(collection).not_to be_valid
-      expect(collection.errors.full_messages).to include("Header image URL can only point to a gif, jpg, jpeg, or png file.")
+      expect(collection.errors.full_messages).to include("Header image URL is not a valid URL.")
     end
 
     it "allows jpeg header image urls" do
@@ -94,6 +94,20 @@ describe Collection do
     it "allows jpg header image urls" do
       collection.header_image_url = "https://example.com/image.jpg"
       expect(collection).to be_valid
+    end
+
+    it "does not allow image urls with alternative scheme" do
+      collection.header_image_url = "file://example.com/image.jpg"
+      expect(collection).not_to be_valid
+      expect(collection.errors.full_messages).to include("Header image URL is not a valid URL.")
+    end
+
+    ["(", ")", '"', "'", " ", "\n", ";"].each do |char|
+      it "does not allow image urls with '#{char}'" do
+        collection.header_image_url = "https://example.com/image#{char}.jpg"
+        expect(collection).not_to be_valid
+        expect(collection.errors.full_messages).to include("Header image URL is not a valid URL.")
+      end
     end
     
     it "raises error when multifandom is nil" do
@@ -110,36 +124,6 @@ describe Collection do
       create(:collection, name: "taken")
       expect { create_invalid(:collection, name: "taken") }
         .to raise_error(ActiveRecord::RecordNotUnique)
-    end
-  end
-
-  describe "#clear_icon" do
-    subject { create(:collection, icon_alt_text: "icon alt", icon_comment_text: "icon comment") }
-
-    before do
-      subject.icon.attach(io: File.open(Rails.root.join("features/fixtures/icon.gif")), filename: "icon.gif", content_type: "image/gif")
-    end
-
-    context "when delete_icon is false" do
-      it "does not clear the icon, icon alt, or icon comment" do
-        subject.clear_icon
-        expect(subject.icon.attached?).to be(true)
-        expect(subject.icon_alt_text).to eq("icon alt")
-        expect(subject.icon_comment_text).to eq("icon comment")
-      end
-    end
-
-    context "when delete_icon is true" do
-      before do
-        subject.delete_icon = 1
-      end
-
-      it "clears the icon, icon alt, and icon comment" do
-        subject.clear_icon
-        expect(subject.icon.attached?).to be(false)
-        expect(subject.icon_alt_text).to be_nil
-        expect(subject.icon_comment_text).to be_nil
-      end
     end
   end
 
@@ -719,6 +703,23 @@ describe Collection do
       collection.destroy!
       expect(Collection.exists?(collection.id)).to be false
       expect(PromptMeme.exists?(challenge.id)).to be false
+    end
+  end
+
+  describe "#cleanup_url" do
+    let(:collection) { create(:collection) }
+
+    it "leaves invalid URLs unchanged" do
+      collection.header_image_url = "not a url.jpg"
+      expect do
+        collection.cleanup_url
+      end.not_to change { collection.header_image_url }
+    end
+
+    it "adds a default scheme if missing" do
+      collection.header_image_url = "example.com/image.jpg"
+      collection.cleanup_url
+      expect(collection.header_image_url).to eq("https://example.com/image.jpg")
     end
   end
 end

@@ -12,6 +12,7 @@ class Admin < ApplicationRecord
          otp_number_of_backup_codes: ArchiveConfig.ADMIN_TOTP_BACKUP_CODE_COUNT,
          password_length: ArchiveConfig.ADMIN_PASSWORD_LENGTH_MIN..ArchiveConfig.ADMIN_PASSWORD_LENGTH_MAX,
          reset_password_within: ArchiveConfig.DAYS_UNTIL_ADMIN_RESET_PASSWORD_LINK_EXPIRES.days,
+         reset_password_keys: [:email],
          lock_strategy: :none,
          unlock_strategy: :none
   devise :pwned_password unless Rails.env.test?
