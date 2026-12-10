@@ -28,8 +28,6 @@ en:
       collection:
         description: Brief description
         header_image_url: Header image URL
-        icon_alt_text: Icon alt text
-        icon_comment_text: Icon comment text
         name: Collection name
         title: Display title
       creatorships:

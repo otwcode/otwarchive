@@ -116,7 +116,6 @@ class Collection < ApplicationRecord
 
   validates :header_image_url, url_format: { allow_blank: true, message: :invalid_url }
   validates :header_image_url, format: { allow_blank: true, with: /\A#{CssCleaner::URI_REGEX}\z/, message: :invalid_url }
-  
   validates :tags_after_saving,
             length: { maximum: ArchiveConfig.COLLECTION_TAGS_MAX }
 
