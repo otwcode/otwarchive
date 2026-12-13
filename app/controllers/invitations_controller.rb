@@ -11,7 +11,7 @@ class InvitationsController < ApplicationController
   end
 
   def check_permission
-    @user = User.find_by(login: params[:user_id])
+    @user = User.find_by!(login: params[:user_id]) if params[:user_id]
     access_denied unless policy(User).can_manage_users? || @user.present? && @user == current_user
   end
 

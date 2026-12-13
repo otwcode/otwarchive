@@ -27,6 +27,25 @@ describe InvitationsController do
         expect(response).to render_template("index")
       end
     end
+
+    context "for a nonexistent user" do
+      it "raises a 404 error when logged in as a user" do
+        fake_login_known_user(user)
+
+        expect do
+          get :index, params: { user_id: "deleted_user" }
+        end.to raise_exception(ActiveRecord::RecordNotFound)
+      end
+
+      it "raises a 404 error when logged in as an admin with correct authorization" do
+        admin.update!(roles: ["policy_and_abuse"])
+        fake_login_admin(admin)
+
+        expect do
+          get :index, params: { user_id: "deleted_user" }
+        end.to raise_exception(ActiveRecord::RecordNotFound)
+      end
+    end
   end
 
   describe "GET #manage" do
@@ -47,6 +66,25 @@ describe InvitationsController do
         get :manage, params: { user_id: user.login }
 
         expect(response).to render_template("manage")
+      end
+    end
+
+    context "for a nonexistent user" do
+      it "raises a 404 error when logged in as a user" do
+        fake_login_known_user(user)
+
+        expect do
+          get :manage, params: { user_id: "deleted_user" }
+        end.to raise_exception(ActiveRecord::RecordNotFound)
+      end
+
+      it "raises a 404 error when logged in as an admin with correct authorization" do
+        admin.update!(roles: ["policy_and_abuse"])
+        fake_login_admin(admin)
+
+        expect do
+          get :manage, params: { user_id: "deleted_user" }
+        end.to raise_exception(ActiveRecord::RecordNotFound)
       end
     end
   end
@@ -156,7 +194,7 @@ describe InvitationsController do
     it "does not send invite if email is missing" do
       admin.update!(roles: ["policy_and_abuse"])
       fake_login_admin(admin)
-      post :invite_friend, params: { user_id: user.id, id: invitation.id, invitation: { invitee_email: nil, number_of_invites: 1 } }
+      post :invite_friend, params: { user_id: user.login, id: invitation.id, invitation: { invitee_email: nil, number_of_invites: 1 } }
 
       expect(response).to render_template("show")
       expect(flash[:error]).to match("Please enter an email address.")
@@ -165,9 +203,9 @@ describe InvitationsController do
     it "sends invite" do
       admin.update!(roles: ["policy_and_abuse"])
       fake_login_admin(admin)
-      post :invite_friend, params: { user_id: user.id, id: invitation.id, invitation: { invitee_email: user.email, number_of_invites: 1 } }
+      post :invite_friend, params: { user_id: user.login, id: invitation.id, invitation: { invitee_email: user.email, number_of_invites: 1 } }
 
-      it_redirects_to_with_notice(invitation_path(invitation), "Invitation was successfully sent.")
+      it_redirects_to_with_notice(user_invitation_path(user, invitation), "Invitation was successfully sent.")
     end
   end
 
