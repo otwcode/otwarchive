@@ -29,6 +29,12 @@ describe InvitationsController do
     end
 
     context "for a nonexistent user" do
+      it "raises a 404 error when logged out" do
+        expect do
+          get :index, params: { user_id: "deleted_user" }
+        end.to raise_exception(ActiveRecord::RecordNotFound)
+      end
+
       it "raises a 404 error when logged in as a user" do
         fake_login_known_user(user)
 
@@ -70,6 +76,12 @@ describe InvitationsController do
     end
 
     context "for a nonexistent user" do
+      it "raises a 404 error when logged out" do
+        expect do
+          get :manage, params: { user_id: "deleted_user" }
+        end.to raise_exception(ActiveRecord::RecordNotFound)
+      end
+
       it "raises a 404 error when logged in as a user" do
         fake_login_known_user(user)
 
