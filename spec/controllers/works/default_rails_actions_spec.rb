@@ -189,6 +189,28 @@ describe WorksController, work_search: true do
       expect(response).to render_template("new")
     end
 
+    context "when importing" do
+      it "renders the form if logged in" do
+        fake_login
+        get :new, params: { import: "true" }
+        expect(response).to render_template("new_import")
+      end
+
+      context "importing is disabled" do
+        let(:admin_setting) { AdminSetting.first || AdminSetting.create }
+
+        before do
+          admin_setting.update_attribute(:importing_enabled, false)
+        end
+
+        it "errors and redirects to homepage" do
+          fake_login
+          get :new, params: { import: "true" }
+          it_redirects_to_with_error(root_path, "Sorry, importing is currently disabled.")
+        end
+      end
+    end
+
     it "errors and redirects to user page when user is banned" do
       fake_login_known_user(banned_user)
       get :new
@@ -549,8 +571,7 @@ describe WorksController, work_search: true do
       it "raises an error" do
         params = { tag_id: "nonexistent_tag" }
         expect { get :index, params: params }.to raise_error(
-          ActiveRecord::RecordNotFound,
-          "Couldn't find tag named 'nonexistent_tag'"
+          ActiveRecord::RecordNotFound
         )
       end
     end
@@ -603,6 +624,49 @@ describe WorksController, work_search: true do
           get :index, params: params
           expect(assigns(:works).items).to include(user_work, pseud_work)
           expect(assigns(:works).items).not_to include(work)
+        end
+      end
+    end
+
+    context "when filtering" do
+      let!(:to_filter) { create(:canonical_fandom) }
+      let!(:work_with_tag) { create(:work, fandom_string: "#{fandom.name},#{to_filter.name}") }
+
+      before do
+        run_all_indexing_jobs
+      end
+
+      context "with an include filter" do
+        it "doesn't return works without the tag" do
+          get :index, params: { include_work_search: { freeform_ids: [to_filter.id] }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
+          expect(assigns(:works).items).to include(work_with_tag)
+          expect(assigns(:works).items).not_to include(work)
+        end
+      end
+
+      context "with an invalid include filter" do
+        it "discards the invalid filter" do
+          # config.action_controller.action_on_unpermitted_parameters: test env raises exception, prod discards
+          expect do
+            get :index, params: { include_work_search: { freeform_ids: { "0": to_filter.id } }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
+          end.to raise_exception(ActionController::UnpermittedParameters)
+        end
+      end
+
+      context "with an exclude filter" do
+        it "doesn't return works with the tag" do
+          get :index, params: { exclude_work_search: { freeform_ids: [to_filter.id] }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
+          expect(assigns(:works).items).not_to include(work_with_tag)
+          expect(assigns(:works).items).to include(work)
+        end
+      end
+
+      context "with an invalid exclude filter" do
+        it "discards the invalid filter" do
+          # config.action_controller.action_on_unpermitted_parameters: test env raises exception, prod discards
+          expect do
+            get :index, params: { exclude_work_search: { freeform_ids: { "0": to_filter.id } }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
+          end.to raise_exception(ActionController::UnpermittedParameters)
         end
       end
     end

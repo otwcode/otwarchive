@@ -1,6 +1,6 @@
 class BookmarksController < ApplicationController
   before_action :load_collection
-  before_action :load_owner, only: [:index]
+  before_action :load_bookmark_owner, only: [:index]
   before_action :load_bookmarkable, only: [:index, :new, :create]
   before_action :users_only, only: [:new, :create, :edit, :update]
   before_action :check_user_status, only: [:new, :create, :edit, :update]
@@ -75,20 +75,22 @@ class BookmarksController < ApplicationController
       options = params[:bookmark_search].present? ? bookmark_search_params : {}
 
       if params[:include_bookmark_search].present?
-        params[:include_bookmark_search].keys.each do |key|
+        include_params = bookmark_filter_params(:include_bookmark_search)
+        include_params.each_key do |key|
           options[key] ||= []
-          options[key] << params[:include_bookmark_search][key]
+          options[key] << include_params[key]
           options[key].flatten!
         end
       end
 
       if params[:exclude_bookmark_search].present?
-        params[:exclude_bookmark_search].keys.each do |key|
+        exclude_params = bookmark_filter_params(:exclude_bookmark_search)
+        exclude_params.each_key do |key|
           # Keep bookmarker tags separate, so we can search for them on bookmarks
           # and search for the rest on bookmarkables
           options_key = key == "tag_ids" ? :excluded_bookmark_tag_ids : :excluded_tag_ids
           options[options_key] ||= []
-          options[options_key] << params[:exclude_bookmark_search][key]
+          options[options_key] << exclude_params[key]
           options[options_key].flatten!
         end
       end
@@ -251,33 +253,8 @@ class BookmarksController < ApplicationController
 
   protected
 
-  def load_owner
-    if params[:user_id].present?
-      @user = User.find_by(login: params[:user_id])
-      unless @user
-        raise ActiveRecord::RecordNotFound, "Couldn't find user named '#{params[:user_id]}'"
-      end
-      if params[:pseud_id].present?
-        @pseud = @user.pseuds.find_by(name: params[:pseud_id])
-        unless @pseud
-          raise ActiveRecord::RecordNotFound, "Couldn't find pseud named '#{params[:pseud_id]}'"
-        end
-      end
-    end
-    if params[:tag_id]
-      @tag = Tag.find_by_name(params[:tag_id])
-      unless @tag
-        raise ActiveRecord::RecordNotFound, "Couldn't find tag named '#{params[:tag_id]}'"
-      end
-      unless @tag.canonical?
-        if @tag.merger.present?
-          redirect_to tag_bookmarks_path(@tag.merger) and return
-        else
-          redirect_to tag_path(@tag) and return
-        end
-      end
-    end
-    @owner = @bookmarkable || @pseud || @user || @collection || @tag
+  def load_bookmark_owner
+    load_owner("bookmark")
   end
 
   def index_page_title
@@ -374,6 +351,20 @@ class BookmarksController < ApplicationController
       relationship_ids: [],
       freeform_ids: [],
       tag_ids: [],
+    )
+  end
+
+  def bookmark_filter_params(key)
+    params[key].permit(
+      rating_ids: [],
+      warning_ids: [], # backwards compatibility
+      archive_warning_ids: [],
+      category_ids: [],
+      fandom_ids: [],
+      character_ids: [],
+      relationship_ids: [],
+      freeform_ids: [],
+      tag_ids: []
     )
   end
 end

@@ -1,6 +1,6 @@
 source 'https://rubygems.org'
 
-ruby "~> 3.4.12"
+ruby "~> 3.4.13"
 
 gem 'test-unit', '~> 3.2'
 
@@ -43,7 +43,6 @@ gem "csv", "~> 3.3.5"
 gem 'htmlentities'
 gem 'whenever', '~>0.6.2', require: false
 gem 'nokogiri', '>= 1.8.5'
-gem 'mechanize'
 gem 'sanitize', '>= 4.6.5'
 gem "rest-client", "~> 2.1.0", require: "rest_client"
 gem 'resque', '>=1.14.0'
@@ -56,11 +55,8 @@ gem 'css_parser'
 
 gem "terrapin"
 
-# for looking up image dimensions quickly
-gem 'fastimage'
-
 # Gems for authentication
-gem "devise", git: "https://github.com/otwcode/devise", ref: "5dd846e"
+gem "devise"
 gem "devise-async" # To mails through queues
 gem "bcrypt"
 gem "devise-pwned_password"
@@ -181,5 +177,4 @@ group :staging, :production do
   gem "sentry-resque"
 end
 
-gem "image_processing", "~> 1.14"
 gem "ostruct"
