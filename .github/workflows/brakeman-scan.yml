@@ -19,6 +19,7 @@ on:
 
 permissions:
   code-quality: write
+  security-events: read
 
 jobs:
   brakeman-scan:
