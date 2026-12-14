@@ -185,7 +185,11 @@ en:
       page_title: "%{collection_title} - Profile"
   collections:
     index:
-      subcollections_page_title: "%{collection_title} - Subcollections"
+      page_title:
+        general: Collections
+        subcollection: "%{collection_title} - Subcollections"
+        tag: "%{tag_name} - Collections"
+        user: "%{username} - Collections"
     invalid_challenge_type_html: "%{challenge_type} is not a valid challenge type."
   comments:
     check_blocked:
