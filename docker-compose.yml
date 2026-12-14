@@ -70,7 +70,7 @@ services:
       - dev
     build:
       context: .
-      dockerfile: ./config/docker/Dockerfile
+      dockerfile: Dockerfile.dev
     environment: &environment
       RAILS_ENV: development
       # Disable rack-timeout
@@ -97,7 +97,7 @@ services:
       - dev
     build:
       context: .
-      dockerfile: ./config/docker/Dockerfile
+      dockerfile: Dockerfile.dev
     command: bash -c "bundle exec rake environment resque:scheduler & bundle exec rake environment resque:work"
     volumes:
       - .:/otwa
@@ -118,7 +118,7 @@ services:
       - test
     build:
       context: .
-      dockerfile: ./config/docker/Dockerfile
+      dockerfile: Dockerfile.dev
     environment:
       - RAILS_ENV=test
       - CHROME_URL=http://chrome:4444
