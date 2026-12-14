@@ -141,8 +141,8 @@ GEM
       parser (>= 2.4)
       smart_properties
     bigdecimal (3.3.1)
-    bootsnap (1.24.5)
-      msgpack (~> 1.2)
+    bootsnap (1.27.0)
+      msgpack (~> 1.5)
     brakeman (7.0.2)
       racc
     builder (3.3.0)
