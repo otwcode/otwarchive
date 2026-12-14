@@ -359,7 +359,7 @@ public
   def load_owner(obj_name)
     @work = Work.find(params[:work_id]) if params[:work_id].present?
     @collection = Collection.find_by!(name: params[:collection_id]) if params[:collection_id].present?
-    @language = Language.find_by(short: params[:language_id]) if params[:language_id].present?
+    @language = Language.find_by!(short: params[:language_id]) if params[:language_id].present?
 
     if params[:user_id].present?
       @user = User.find_by!(login: params[:user_id])
