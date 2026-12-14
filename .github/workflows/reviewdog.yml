@@ -10,43 +10,46 @@ permissions:
 jobs:
   rubocop:
     name: Rubocop
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     env:
       BUNDLE_ONLY: linters
     steps:
       - name: Check out code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.348.0
         with:
           bundler-cache: true
 
       - name: rubocop
-        uses: reviewdog/action-rubocop@b6d5e953a5fc0bf3ab65254e77730ea2174d6d6d
+        uses: reviewdog/action-rubocop@v2.23.0
         with:
           use_bundler: true
           reporter: github-pr-check
           skip_install: true
           fail_level: any
 
-  erb-lint:
+  erb_lint:
     name: ERB Lint runner
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     env:
       BUNDLE_ONLY: linters
     steps:
       - name: Check out code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.348.0
         with:
           bundler-cache: true
 
-      - name: erb-lint
-        uses: tk0miya/action-erblint@44c5fe3552356fe8bff23f30d534aa4258aa3f7b
+      - name: erb_lint
+        uses: otwcode/action-erblint@patch/f830853
         with:
           use_bundler: true
           reporter: github-pr-check
           fail_level: any
+          config_file: .erb-lint.yml

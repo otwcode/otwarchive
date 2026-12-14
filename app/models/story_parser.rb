@@ -4,9 +4,10 @@
 class StoryParser
   require 'timeout'
   require 'nokogiri'
-  require 'mechanize'
   require 'open-uri'
   include HtmlCleaner
+
+  VALID_URL_PATTERN = /^https?:\/\/[_a-z\d\-]+\.[._a-z\d\-]+(:\d+)?\/?.+/i.freeze
 
   OPTIONAL_META = {notes: 'Note',
                    freeform_string: 'Tag',
@@ -466,21 +467,8 @@ class StoryParser
     url.gsub!(/\?(.*)$/, "") # strip off any existing params at the end
     url.gsub!('_', '-') # convert underscores in usernames to hyphens
     url += "?format=light" # go to light format
-    text = download_with_timeout(url)
 
-    if text.match(/adult_check/)
-      Timeout::timeout(STORY_DOWNLOAD_TIMEOUT) {
-        begin
-          agent = Mechanize.new
-          url.include?("dreamwidth") ? form = agent.get(url).forms.first : form = agent.get(url).forms.third
-          page = agent.submit(form, form.buttons.first) # submits the adult concepts form
-          text = page.body.force_encoding(agent.page.encoding)
-        rescue
-          text = ""
-        end
-      }
-    end
-    text
+    download_with_timeout(url, Cookie: "adult_explicit=1")
   end
 
   # grab all the chapters of the story from ff.net
@@ -680,38 +668,25 @@ class StoryParser
     notes = ""
 
     body = @doc.css("body")
-    title = @doc.css("title").inner_html.gsub /\s*on deviantart$/i, ""
+    title = body.css("h1").inner_text
 
-    # Find the image (original size) if it's art
-    image_full = body.css("div.dev-view-deviation img.dev-content-full")
-    unless image_full[0].nil?
-      storytext = "<center><img src=\"#{image_full[0]["src"]}\"></center>"
-    end
+    # Find the image if it's art
+    image_full = body.css("img[property='contentUrl']")
+    storytext = "<center><img src=\"#{image_full[0]['src']}\"></center>" unless image_full.first.nil?
 
-    # Find the fic text if it's fic (needs the id for disambiguation, the "deviantART loves you" bit in the footer has the same class path)
-    text_table = body.css(".grf-indent > div:nth-child(1)")[0]
-    unless text_table.nil?
-      # Try to remove some metadata (title and author) from the work's text, if possible
-      # Try to remove the title: if it exists, and if it's the same as the browser title
-      if text_table.css("h1")[0].present? && title && title.match(text_table.css("h1")[0].text)
-        text_table.css("h1")[0].remove
-      end
-
-      # Try to remove the author: if it exists, and if it follows a certain pattern
-      if text_table.css("small")[0].present? && text_table.css("small")[0].inner_html.match(/by ~.*?<a class="u" href=/m)
-        text_table.css("small")[0].remove
-      end
-      storytext = text_table.inner_html
-    end
+    # Find the fic text if it's fic
+    storytext = body.css("section.HiQtsh > div > div").inner_html unless body.css("section.HiQtsh > div").empty?
 
     # cleanup the text
     storytext.gsub!(%r{<br\s*\/?>}i, "\n") # replace the breaks with newlines
     storytext = clean_storytext(storytext)
     work_params[:chapter_attributes][:content] = storytext
 
-    # Find the notes
-    content_divs = body.css("div.text-ctrl div.text")
-    notes = content_divs[0].inner_html unless content_divs[0].nil?
+    # Find the notes if it's art
+    notes = body.css("#description > div > div").inner_html unless body.css("#description").empty?
+
+    # Find the notes if it's fic
+    notes = body.css("div.Dhcrk6.f8SEy6 div.qhcw8a").inner_html unless body.css("div.Dhcrk6.f8SEy6 div.qhcw8a").empty?
 
     # cleanup the notes
     notes.gsub!(%r{<br\s*\/?>}i, "\n") # replace the breaks with newlines
@@ -721,20 +696,12 @@ class StoryParser
     work_params.merge!(scan_text_for_meta(notes, detect_tags))
     work_params[:title] = title
 
-    body.css("div.dev-title-container h1 a").each do |node|
-      if node["class"] != "u"
-        work_params[:title] = node.inner_html
-      end
-    end
-
     tags = []
-    @doc.css("div.dev-about-cat-cc a.h").each { |node| tags << node.inner_html }
+    body.css("a[data-tagname]").each { |node| tags << node.inner_html }
     work_params[:freeform_string] = clean_tags(tags.join(ArchiveConfig.DELIMITER_FOR_OUTPUT))
 
-    details = @doc.css("div.dev-right-bar-content span[title]")
-    unless details[0].nil?
-      work_params[:revised_at] = convert_revised_at(details[0].inner_text)
-    end
+    details = body.css("div.RfdXpN time")
+    work_params[:revised_at] = convert_revised_at(details.first.inner_text) unless details.first.nil?
 
     work_params
   end
@@ -800,7 +767,7 @@ class StoryParser
     post_process_meta meta
   end
 
-  def download_with_timeout(location, limit = 10)
+  def download_with_timeout(location, headers = nil, limit = 10)
     story = +""
     Timeout.timeout(STORY_DOWNLOAD_TIMEOUT) do
       begin
@@ -808,8 +775,18 @@ class StoryParser
         # or if they've used capital letters or an underscore in the hostname
         uri = UrlFormatter.new(location).standardized
         raise Error, I18n.t("story_parser.on_archive") if ArchiveConfig.PERMITTED_HOSTS.include?(uri.host)
+        raise Error, I18n.t("story_parser.invalid_url") if uri.to_s !~ VALID_URL_PATTERN || uri.hostname =~ /\A127\.|\A::1\z/
 
-        response = Net::HTTP.get_response(uri)
+        env_proxy = ENV["http_proxy"]
+        http = if env_proxy
+                 proxy = URI(env_proxy)
+                 Net::HTTP.new(uri.hostname, uri.port, proxy.hostname, proxy.port)
+               else
+                 Net::HTTP.new(uri.hostname, uri.port)
+               end
+        http.use_ssl = true if uri.scheme == "https"
+        response = http.start { |h| h.request_get(uri.path.presence || "/", headers) }
+
         case response
         when Net::HTTPSuccess
           story = response.body
@@ -817,7 +794,7 @@ class StoryParser
           if limit.positive?
             new_uri = URI.parse(response["location"])
             new_uri = URI.join(uri, new_uri) if new_uri.relative?
-            story = download_with_timeout(new_uri.to_s, limit - 1)
+            story = download_with_timeout(new_uri.to_s, headers, limit - 1)
           end
         else
           Rails.logger.error("------- STORY PARSER: download_with_timeout: response is not success or redirection ------")
@@ -916,7 +893,7 @@ class StoryParser
       date = nil
       if date_string =~ /^(\d+)$/
         # probably seconds since the epoch
-        date = Time.at(Regex.last_match[1].to_i)
+        date = Time.zone.at(Regexp.last_match[1].to_i)
       end
       date ||= Date.parse(date_string)
       return '' if date > Date.current

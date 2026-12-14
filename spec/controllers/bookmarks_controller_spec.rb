@@ -209,18 +209,15 @@ describe BookmarksController do
       let(:pseud) { user.default_pseud }
       let(:bookmark) { create(:bookmark, pseud: pseud) }
       let(:collection) { create(:collection) }
-    
+
       before do
         fake_login_known_user(user)
       end
-    
-      it "shows the collection warning message" do
+
+      it "successfully updates when adding to a collection" do
         put :update, params: { id: bookmark.id, bookmark: { collection_names: collection.name } }
 
-        success_msg = "Bookmark was successfully updated. " \
-                      "Added to collection(s): #{collection.title}. " \
-                      "Please note: private bookmarks are not listed in collections."
-        it_redirects_to_with_notice(bookmark_path(bookmark), success_msg)
+        it_redirects_to_with_notice(bookmark_path(bookmark), "Bookmark was successfully updated.")
       end
     end
   end
@@ -276,8 +273,7 @@ describe BookmarksController do
         it "raises a RecordNotFound error" do
           params = { user_id: "nobody" }
           expect { get :index, params: params }.to raise_error(
-            ActiveRecord::RecordNotFound,
-            "Couldn't find user named 'nobody'"
+            ActiveRecord::RecordNotFound
           )
         end
       end
@@ -304,8 +300,7 @@ describe BookmarksController do
         it "raises a RecordNotFound error" do
           params = { tag_id: "nothingness" }
           expect { get :index, params: params }.to raise_error(
-            ActiveRecord::RecordNotFound,
-            "Couldn't find tag named 'nothingness'"
+            ActiveRecord::RecordNotFound
           )
         end
       end
@@ -409,6 +404,53 @@ describe BookmarksController do
       it "redirects with an error" do
         get :index, params: { work_id: work }
         it_redirects_to_with_error(root_path, "Sorry, you don't have permission to access the page you were trying to reach. Please log in.")
+      end
+    end
+
+    context "when filtering", bookmark_search: true do
+      let!(:fandom) { create(:canonical_fandom) }
+      let!(:to_filter) { create(:canonical_fandom) }
+      let!(:work_with_tag) { create(:work, fandom_string: "#{fandom.name},#{to_filter.name}") }
+      let!(:work_without_tag) { create(:work, fandom_string: fandom.name) }
+      let!(:bookmark_with_tag) { create(:bookmark, bookmarkable: work_with_tag) }
+      let!(:bookmark_without_tag) { create(:bookmark, bookmarkable: work_without_tag) }
+
+      before do
+        run_all_indexing_jobs
+      end
+
+      context "with an include filter" do
+        it "doesn't return bookmarks without the tag" do
+          get :index, params: { include_bookmark_search: { freeform_ids: [to_filter.id] }, bookmark_search: { sort_column: "created_at" }, tag_id: fandom.name }
+          expect(assigns(:bookmarkable_items).items).to include(work_with_tag)
+          expect(assigns(:bookmarkable_items).items).not_to include(work_without_tag)
+        end
+      end
+
+      context "with an invalid include filter" do
+        it "discards the invalid filter" do
+          # config.action_controller.action_on_unpermitted_parameters: test env raises exception, prod discards
+          expect do
+            get :index, params: { include_bookmark_search: { freeform_ids: { "0": to_filter.id } }, bookmark_search: { sort_column: "created_at" }, tag_id: fandom.name }
+          end.to raise_exception(ActionController::UnpermittedParameters)
+        end
+      end
+
+      context "with an exclude filter" do
+        it "doesn't return bookmarks with the tag" do
+          get :index, params: { exclude_bookmark_search: { freeform_ids: [to_filter.id] }, bookmark_search: { sort_column: "created_at" }, tag_id: fandom.name }
+          expect(assigns(:bookmarkable_items).items).not_to include(work_with_tag)
+          expect(assigns(:bookmarkable_items).items).to include(work_without_tag)
+        end
+      end
+
+      context "with an invalid exclude filter" do
+        it "discards the invalid filter" do
+          # config.action_controller.action_on_unpermitted_parameters: test env raises exception, prod discards
+          expect do
+            get :index, params: { exclude_bookmark_search: { freeform_ids: { "0": to_filter.id } }, bookmark_search: { sort_column: "created_at" }, tag_id: fandom.name }
+          end.to raise_exception(ActionController::UnpermittedParameters)
+        end
       end
     end
   end

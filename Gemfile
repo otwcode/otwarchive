@@ -1,6 +1,6 @@
 source 'https://rubygems.org'
 
-ruby "~> 3.4.6"
+ruby "~> 3.4.13"
 
 gem 'test-unit', '~> 3.2'
 
@@ -43,7 +43,6 @@ gem "csv", "~> 3.3.5"
 gem 'htmlentities'
 gem 'whenever', '~>0.6.2', require: false
 gem 'nokogiri', '>= 1.8.5'
-gem 'mechanize'
 gem 'sanitize', '>= 4.6.5'
 gem "rest-client", "~> 2.1.0", require: "rest_client"
 gem 'resque', '>=1.14.0'
@@ -56,11 +55,8 @@ gem 'css_parser'
 
 gem "terrapin"
 
-# for looking up image dimensions quickly
-gem 'fastimage'
-
 # Gems for authentication
-gem "devise", git: "https://github.com/otwcode/devise", ref: "5dd846e"
+gem "devise"
 gem "devise-async" # To mails through queues
 gem "bcrypt"
 gem "devise-pwned_password"
@@ -124,7 +120,7 @@ group :test do
   gem 'capybara-screenshot'
   gem 'cucumber-rails', require: false
   gem 'launchy'    # So you can do Then show me the page
-  
+
   # Record and replay data from external URLs
   gem "vcr", "~> 6.2"
   gem "webmock"
@@ -138,7 +134,6 @@ group :test do
 end
 
 group :test, :development do
-  gem 'awesome_print'
   gem 'brakeman'
   gem 'pry-byebug'
   gem 'whiny_validation'
@@ -149,7 +144,6 @@ end
 
 group :development do
   gem 'bundler-audit'
-  gem 'active_record_query_trace', '~> 1.6', '>= 1.6.1'
 end
 
 group :linters do
@@ -170,7 +164,7 @@ gem 'capistrano-gitflow_version', '>=0.0.3', require: false
 gem 'rvm-capistrano'
 
 # Install puma so we can migrate to it
-gem "puma", "~> 6.5.0"
+gem "puma", "~> 7.2.1"
 # Use god as the monitor
 gem 'god', '~> 0.13.7'
 
@@ -181,7 +175,6 @@ group :staging, :production do
   gem "sentry-resque"
 end
 
-gem "image_processing", "~> 1.14"
 gem "ostruct"
 
 # Reduces boot times through caching; required in config/boot.rb

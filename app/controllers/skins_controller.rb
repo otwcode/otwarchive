@@ -1,9 +1,9 @@
 class SkinsController < ApplicationController
-  before_action :users_only, only: [:new, :create, :destroy]
+  before_action :users_only, only: [:new, :create, :destroy, :preview]
   before_action :load_skin, except: [:index, :new, :create, :unset]
   before_action :check_ownership_or_admin, only: [:edit, :update]
   before_action :check_ownership, only: [:confirm_delete, :destroy]
-  before_action :check_visibility, only: [:show]
+  before_action :check_visibility, only: [:show, :preview]
   before_action :check_editability, only: [:edit, :update, :confirm_delete, :destroy]
 
   #### ACTIONS
@@ -22,22 +22,22 @@ class SkinsController < ApplicationController
         redirect_to skins_path and return
       end
       if is_work_skin
-        @skins = @user.work_skins.sort_by_recent.includes(:author).with_attached_icon
-        @title = ts('My Work Skins')
+        @skins = @user.work_skins.sort_by_recent.includes(:author)
+        @page_subtitle = t(".work_page_title", username: @user.login)
       else
-        @skins = @user.skins.site_skins.sort_by_recent.includes(:author).with_attached_icon
-        @title = ts('My Site Skins')
+        @skins = @user.skins.site_skins.sort_by_recent.includes(:author)
+        @page_subtitle = t(".site_page_title", username: @user.login)
       end
     else
       if is_work_skin
-        @skins = WorkSkin.approved_skins.sort_by_recent_featured.includes(:author).with_attached_icon
+        @skins = WorkSkin.approved_skins.sort_by_recent_featured.includes(:author)
         @title = ts('Public Work Skins')
         @page_subtitle = t(".public_work_page_title")
       else
         @skins = if logged_in?
-                   Skin.approved_skins.usable.site_skins.sort_by_recent_featured.with_attached_icon
+                   Skin.approved_skins.usable.site_skins.sort_by_recent_featured
                  else
-                   Skin.approved_skins.usable.site_skins.cached.sort_by_recent_featured.with_attached_icon
+                   Skin.approved_skins.usable.site_skins.cached.sort_by_recent_featured
                  end
         @title = ts('Public Site Skins')
         @page_subtitle = t(".public_site_page_title")
@@ -129,13 +129,20 @@ class SkinsController < ApplicationController
 
   # Get /skins/1/preview
   def preview
-    flash[:notice] = []
-    flash[:notice] << ts("You are previewing the skin %{title}. This is a randomly chosen page.", title: @skin.title)
-    flash[:notice] << ts("Go back or click any link to remove the skin.")
-    flash[:notice] << ts("Tip: You can preview any archive page you want by tacking on '?site_skin=[skin_id]' like you can see in the url above.")
-    flash[:notice] << "<a href='#{skin_path(@skin)}' class='action' role='button'>".html_safe + ts("Return To Skin To Use") + "</a>".html_safe
-    tag = FilterCount.where("public_works_count BETWEEN 10 AND 20").random_order.first.filter
-    redirect_to tag_works_path(tag, site_skin: @skin.id)
+    if @skin.is_a?(WorkSkin) || @skin.unusable?
+      flash[:error] = t(".cannot_preview")
+      redirect_to user_skins_path(current_user) and return
+    end
+
+    flash[:notice] = [
+      helpers.tag.ul(
+        helpers.tag.li(t(".skin_title", title: @skin.title)) +
+        helpers.tag.li(t(".remove_skin")) +
+        helpers.tag.li(t(".tip", site_skin_id: @skin.id))
+      ),
+      helpers.tag.p(helpers.link_to(t(".return_to_skin"), skin_path(@skin), class: "action"))
+    ].join("\n")
+    redirect_to "#{ArchiveConfig.SKIN_PREVIEW_URL}?site_skin=#{@skin.id}"
   end
 
   def set
@@ -185,7 +192,7 @@ class SkinsController < ApplicationController
     allowed_attributes = [
       :title, :description, :css, :role, :ie_condition, :unusable, :font,
       :base_em, :margin, :paragraph_margin, :background_color,
-      :foreground_color, :headercolor, :accent_color, :icon,
+      :foreground_color, :headercolor, :accent_color,
       media: [],
       skin_parents_attributes: [
         :id, :position, :parent_skin_id, :parent_skin_title, :_destroy

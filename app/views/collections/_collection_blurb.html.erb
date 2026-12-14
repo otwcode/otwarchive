@@ -1,7 +1,7 @@
 <li class="<% if collection.user_is_owner?(current_user) %>own <% end %>collection picture blurb group" role="article">
   <% logged_in = (logged_in_as_admin? || logged_in?) ? "logged-in" : "logged-out" %>
   <%# remember to update Collection.expire_blurb_cache if you change this key (or the similar summary and body keys below) %>
-  <% cache("collection-blurb-#{logged_in}-#{collection.id}-v5-header", expires_in: ArchiveConfig.MINUTES_UNTIL_COLLECTION_BLURBS_EXPIRE.minutes, skip_digest: true) do %>
+  <% cache("collection-blurb-#{logged_in}-#{collection.id}-v6-header", expires_in: ArchiveConfig.MINUTES_UNTIL_COLLECTION_BLURBS_EXPIRE.minutes, skip_digest: true) do %>
     <div class="header module group">
       <h4 class="heading">
         <%= link_to collection.title, collection_path(collection) %>
@@ -11,13 +11,13 @@
       </h4>
       <!--collections header iconised header image-->
       <div class="icon">
-        <%= collection_icon_display(collection) %>
+        <%= collection_icon_display %>
       </div>
       <p class="datetime"><%= set_format_for_date(collection.updated_at) %></p>
       <% unless collection.tag_string.blank? %>
         <h5 class="tags heading">
           <span class="landmark"><%= t(".collection_tags") %></span>
-          <%= safe_join(collection.tags.collect{ |tag| link_to_tag_works(tag) }, t("support.array.words_connector")) %>
+          <%= safe_join(collection.tags.collect { |tag| link_to(tag.display_name, tag_collections_path(tag), class: "tag") }, t("support.array.words_connector")) %>
         </h5>
       <% end %>
     </div>
@@ -42,18 +42,18 @@
     <!--stats-->
     <dl class="stats">
       <% if (@challenges_count = collection.children.count) > 0 %>
-        <dt class="collections"><%= ts("Challenges/Subcollections:") %></dt>
-        <dd class="collections"><%= link_to(@challenges_count, collection_collections_path(collection)) %></dd>
+        <dt class="collections"><%= t(".challenges_subcollections") %></dt>
+        <dd class="collections"><%= link_to(number_with_delimiter(@challenges_count), collection_collections_path(collection)) %></dd>
       <% end %>
       <% if collection.challenge? && collection.prompt_meme? %>
-        <dt class="prompts"><%= ts("Prompts:") %></dt>
-        <dd class="prompts"><%= link_to(collection.prompts.count.to_s, collection_requests_path(collection)) %></dd>
+        <dt class="prompts"><%= t(".prompts") %></dt>
+        <dd class="prompts"><%= link_to(number_with_delimiter(collection.prompts.count), collection_requests_path(collection)) %></dd>
       <% end %>
-      <dt class="works"><%= ts("Works:") %></dt>
-      <dd class="works"><%= link_to(collection.approved_works_count, collection_works_path(collection)) %></dd>
+      <dt class="works"><%= t(".works") %></dt>
+      <dd class="works"><%= link_to(number_with_delimiter(collection.approved_works_count), collection_works_path(collection)) %></dd>
       <% if (@bookmarks_count = collection.approved_bookmarked_items_count) > 0 %>
-        <dt class="bookmarks"><%= ts("Bookmarked Items:") %></dt>
-        <dd class="bookmarks"><%= link_to(@bookmarks_count, collection_bookmarks_path(collection)) %></dd>
+        <dt class="bookmarks"><%= t(".bookmarked_items") %></dt>
+        <dd class="bookmarks"><%= link_to(number_with_delimiter(@bookmarks_count), collection_bookmarks_path(collection)) %></dd>
       <% end %>
     </dl>
 

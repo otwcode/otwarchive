@@ -5,18 +5,20 @@ class WorksController < ApplicationController
 
   # only registered users and NOT admin should be able to create new works
   before_action :load_collection
-  before_action :load_owner, only: [:index]
-  before_action :users_only, except: [:index, :show, :navigate, :search, :collected, :edit_tags, :update_tags, :drafts, :share]
+  before_action :load_work_owner, only: [:index]
+  before_action :users_only, except: [:index, :show, :navigate, :search, :collected, :edit, :update, :drafts, :share]
   before_action :check_user_status, except: [:index, :edit, :edit_multiple, :confirm_delete_multiple, :delete_multiple, :confirm_delete, :destroy, :show, :show_multiple, :navigate, :search, :collected, :share]
   before_action :check_user_not_suspended, only: [:edit, :confirm_delete, :destroy, :show_multiple, :edit_multiple, :confirm_delete_multiple, :delete_multiple]
   before_action :load_work, except: [:new, :create, :import, :index, :show_multiple, :edit_multiple, :update_multiple, :delete_multiple, :search, :drafts, :collected]
   # this only works to check ownership of a SINGLE item and only if load_work has happened beforehand
-  before_action :check_ownership, except: [:index, :show, :navigate, :new, :create, :import, :show_multiple, :edit_multiple, :edit_tags, :update_tags, :update_multiple, :delete_multiple, :search, :mark_for_later, :mark_as_read, :drafts, :collected, :share]
-  # admins should have the ability to edit tags (:edit_tags, :update_tags) as per our ToS
-  before_action :check_ownership_or_admin, only: [:edit_tags, :update_tags]
-  before_action :log_admin_activity, only: [:update_tags]
+  before_action :check_ownership, except: [:index, :show, :navigate, :new, :create, :import, :show_multiple, :edit_multiple, :edit, :update, :update_multiple, :delete_multiple, :search, :mark_for_later, :mark_as_read, :drafts, :collected, :share]
+  # admins should have the ability to edit works (tags, language, and more) as per our ToS
+  before_action :check_ownership_or_admin, only: [:edit, :update]
+  before_action :save_old_tags, only: [:update]
+  after_action :log_admin_activity, only: [:update]
   before_action :check_parent_visible, only: [:navigate]
   before_action :check_visibility, only: [:show, :navigate, :share, :mark_for_later, :mark_as_read]
+  before_action :check_importing_enabled, only: [:import]
 
   before_action :load_first_chapter, only: [:show, :edit, :update, :preview]
 
@@ -67,17 +69,19 @@ class WorksController < ApplicationController
     end
 
     if params[:include_work_search].present?
-      params[:include_work_search].keys.each do |key|
+      include_params = work_filter_params(:include_work_search)
+      include_params.each_key do |key|
         options[key] ||= []
-        options[key] << params[:include_work_search][key]
+        options[key] << include_params[key]
         options[key].flatten!
       end
     end
 
     if params[:exclude_work_search].present?
-      params[:exclude_work_search].keys.each do |key|
+      exclude_params = work_filter_params(:exclude_work_search)
+      exclude_params.each_key do |key|
         options[:excluded_tag_ids] ||= []
-        options[:excluded_tag_ids] << params[:exclude_work_search][key]
+        options[:excluded_tag_ids] << exclude_params[key]
         options[:excluded_tag_ids].flatten!
       end
     end
@@ -275,6 +279,8 @@ class WorksController < ApplicationController
     set_work_form_fields
 
     if params[:import]
+      return unless check_importing_enabled
+
       @page_subtitle = ts("Import New Work")
       render(:new_import)
     elsif @work.persisted?
@@ -307,11 +313,11 @@ class WorksController < ApplicationController
       if @work.posted
         # We check here to see if we are attempting to post to moderated collection
         flash[:notice] = t(".posted_notice")
-        in_moderated_collection
+        show_moderated_collection_warning
         redirect_to work_path(@work)
       else
         flash[:notice] = t(".draft_notice_html", scheduled_for_deletion_bold: helpers.tag.strong(t(".scheduled_for_deletion")), deletion_date: view_context.date_in_zone(@work.created_at + 29.days))
-        in_moderated_collection
+        show_moderated_collection_warning
         redirect_to preview_work_path(@work)
       end
     end
@@ -319,6 +325,11 @@ class WorksController < ApplicationController
 
   # GET /works/1/edit
   def edit
+    if logged_in_as_admin?
+      authorize @work
+      return
+    end
+
     @hide_dashboard = true
     if @work.number_of_chapters > 1
       @chapters = @work.chapters_in_order(include_content: false,
@@ -341,12 +352,16 @@ class WorksController < ApplicationController
 
   # GET /works/1/edit_tags
   def edit_tags
-    authorize @work if logged_in_as_admin?
     @page_subtitle = t(".page_title")
   end
 
   # PUT /works/1
   def update
+    if logged_in_as_admin?
+      authorize @work
+      return admin_update_work
+    end
+
     @work.preview_mode = !!(params[:preview_button] || params[:edit_button])
     @work.attributes = work_params
     @chapter.attributes = work_params[:chapter_attributes] if work_params[:chapter_attributes]
@@ -360,9 +375,9 @@ class WorksController < ApplicationController
     if params[:edit_button] || work_cannot_be_saved?
       render :edit
     elsif params[:preview_button]
-      flash[:notice] = t(".unposted_notice") unless @work.posted?
+      flash.now[:notice] = t(".unposted_notice") unless @work.posted?
 
-      in_moderated_collection
+      show_moderated_collection_warning(flash.now)
       @preview_mode = true
       render :preview
     else
@@ -375,7 +390,7 @@ class WorksController < ApplicationController
         if posted_changed
           flash[:notice] << ts(" It should appear in work listings within the next few minutes.")
         end
-        in_moderated_collection
+        show_moderated_collection_warning
         redirect_to work_path(@work)
       else
         @chapter.errors.full_messages.each { |err| @work.errors.add(:base, err) }
@@ -386,8 +401,6 @@ class WorksController < ApplicationController
 
   # PATCH /works/1/edit_tags
   def update_tags
-    authorize @work if logged_in_as_admin?
-
     @work.preview_mode = !!(params[:preview_button] || params[:edit_button])
     @work.attributes = work_tag_params
 
@@ -401,9 +414,11 @@ class WorksController < ApplicationController
       @work.save
       flash[:notice] = ts('Tags were successfully updated.')
       redirect_to(@work)
-    else # Save Draft
+    else
       @work.posted = true
       @work.minor_version = @work.minor_version + 1
+      @work.save
+      @work.word_count = @work.first_chapter.word_count
       @work.save
       flash[:notice] = ts('Work was successfully updated.')
       redirect_to(@work)
@@ -412,10 +427,6 @@ class WorksController < ApplicationController
 
   # GET /works/1/preview
   def preview
-    @preview_mode = true
-  end
-
-  def preview_tags
     @preview_mode = true
   end
 
@@ -566,22 +577,23 @@ class WorksController < ApplicationController
   end
 
   # check to see if the work is being added / has been added to a moderated collection, then let user know that
-  def in_moderated_collection
-    moderated_collections = []
-    @work.collections.each do |collection|
-      next unless !collection.nil? && collection.moderated? && !collection.user_is_posting_participant?(current_user)
-      next unless @work.collection_items.present?
-      @work.collection_items.each do |collection_item|
-        next unless collection_item.collection == collection
-        if collection_item.approved_by_user? && collection_item.unreviewed_by_collection?
-          moderated_collections << collection
-        end
-      end
+  def show_moderated_collection_warning(flash = self.flash)
+    moderated_collections = @work.collection_items_after_saving
+      .select(&:approved_by_user?)
+      .select(&:unreviewed_by_collection?)
+      .map(&:collection)
+
+    return if moderated_collections.blank?
+
+    links = moderated_collections.map do |collection|
+      view_context.link_to(collection.title, collection_path(collection))
     end
-    if moderated_collections.present?
-      flash[:notice] ||= ''
-      flash[:notice] += ts(" You have submitted your work to #{moderated_collections.size > 1 ? 'moderated collections (%{all_collections}). It will not become a part of those collections' : "the moderated collection '%{all_collections}'. It will not become a part of the collection"} until it has been approved by a moderator.", all_collections: moderated_collections.map(&:title).join(', '))
-    end
+
+    message = t("works.moderated_collections_message_html",
+                count: moderated_collections.length,
+                collections: view_context.safe_join(links, ", "))
+
+    flash[:notice] = view_context.safe_join([flash[:notice], message].compact, " ")
   end
 
   public
@@ -589,11 +601,6 @@ class WorksController < ApplicationController
   def post_draft
     @user = current_user
     @work = Work.find(params[:id])
-
-    unless @user.is_author_of?(@work)
-      flash[:error] = ts('You can only post your own works.')
-      redirect_to(current_user) && return
-    end
 
     if @work.posted
       flash[:error] = ts('That work is already posted. Do you want to edit it instead?')
@@ -721,32 +728,8 @@ class WorksController < ApplicationController
 
   protected
 
-  def load_owner
-    if params[:user_id].present?
-      @user = User.find_by!(login: params[:user_id])
-      if params[:pseud_id].present?
-        @pseud = @user.pseuds.find_by(name: params[:pseud_id])
-      end
-    end
-    if params[:tag_id]
-      @tag = Tag.find_by_name(params[:tag_id])
-      unless @tag && @tag.is_a?(Tag)
-        raise ActiveRecord::RecordNotFound, "Couldn't find tag named '#{params[:tag_id]}'"
-      end
-      unless @tag.canonical?
-        if @tag.merger.present?
-          if @collection.present?
-            redirect_to(collection_tag_works_path(@collection, @tag.merger)) && return
-          else
-            redirect_to(tag_works_path(@tag.merger)) && return
-          end
-        else
-          redirect_to(tag_path(@tag)) && return
-        end
-      end
-    end
-    @language = Language.find_by(short: params[:language_id]) if params[:language_id].present?
-    @owner = @pseud || @user || @collection || @tag || @language
+  def load_work_owner
+    load_owner("work")
   end
 
   def load_work
@@ -764,6 +747,14 @@ class WorksController < ApplicationController
 
   def check_parent_visible
     check_visibility_for(@work)
+  end
+
+  def check_importing_enabled
+    return true if AdminSetting.current.importing_enabled?
+
+    flash[:error] = t("works.importing_disabled")
+    redirect_to root_path
+    false
   end
 
   def load_first_chapter
@@ -786,7 +777,7 @@ class WorksController < ApplicationController
     @serial_works = @work.serial_works
 
     if @collection.nil?
-      @collection = @work.approved_collections.first
+      @collection = @work.approved_collections_after_saving.first
     end
 
     if params[:claim_id]
@@ -825,19 +816,56 @@ class WorksController < ApplicationController
     end
   end
 
+  def save_old_tags
+    @old_language = @work.language.name
+    @old_tags = @work.tags.pluck(:name)
+  end
+
   def log_admin_activity
-    if logged_in_as_admin?
-      options = { action: params[:action] }
+    return unless logged_in_as_admin?
 
-      if params[:action] == 'update_tags'
-        summary = "Old tags: #{@work.tags.pluck(:name).join(', ')}"
-      end
+    log_admin_language_edit if @work.saved_change_to_language_id?
 
-      AdminActivity.log_action(current_admin, @work, action: params[:action], summary: summary)
-    end
+    new_tags = @work.tags.pluck(:name)
+    tags_changed = new_tags.sort != @old_tags.sort
+
+    log_admin_tag_edit if tags_changed
+  end
+
+  def log_admin_language_edit
+    new_language = @work.language.name
+    edit_summary = "<p>Old language: #{@old_language}</p><p>New language: #{new_language}</p>"
+    AdminActivity.log_action(current_admin, @work, action: "edit language", summary: edit_summary)
+  end
+
+  def log_admin_tag_edit
+    edit_summary = "Old tags: #{@old_tags.join(', ')}" if @old_tags.present?
+    AdminActivity.log_action(current_admin, @work, action: "update_tags", summary: edit_summary)
   end
 
   private
+
+  def admin_update_work
+    @work.preview_mode = (params[:preview_button] || params[:edit_button]).present?
+    @work.attributes = work_tag_params
+
+    if params[:edit_button] || work_cannot_be_saved?
+      render :edit
+    elsif params[:preview_button]
+      @preview_mode = true
+      render :preview_tags
+    elsif params[:save_button]
+      @work.save
+      flash[:notice] = t("works.update.tags_updated")
+      redirect_to(@work)
+    else
+      @work.posted = true
+      @work.minor_version += 1
+      @work.save!
+      flash[:notice] = t("works.update.work_updated")
+      redirect_to(@work)
+    end
+  end
 
   def build_options(params)
     pseuds_to_apply =
@@ -945,4 +973,16 @@ class WorksController < ApplicationController
     )
   end
 
+  def work_filter_params(key)
+    params[key].permit(
+      archive_warning_ids: [],
+      warning_ids: [], # backwards compatibility
+      category_ids: [],
+      rating_ids: [],
+      fandom_ids: [],
+      character_ids: [],
+      relationship_ids: [],
+      freeform_ids: []
+    )
+  end
 end

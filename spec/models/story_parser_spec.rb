@@ -5,14 +5,14 @@ describe StoryParser do
 
   # Temporarily make the methods we want to test public
   before(:all) do
-    class StoryParser
-      public :get_source_if_known, :check_for_previous_import, :parse_common, :parse_author
+    StoryParser.class_eval do
+      public :get_source_if_known, :check_for_previous_import, :parse_common, :parse_author, :convert_revised_at
     end
   end
 
   after(:all) do
-    class StoryParser
-      protected :get_source_if_known, :check_for_previous_import, :parse_common, :parse_author
+    StoryParser.class_eval do
+      protected :get_source_if_known, :check_for_previous_import, :parse_common, :parse_author, :convert_revised_at
     end
   end
 
@@ -146,7 +146,7 @@ describe StoryParser do
         to_return(status: 200, body: "Date: 2001-01-22 12:56\nstubbed response", headers: {})
 
       storyparser_user = FactoryBot.create(:user)
-      urls = %w(http://url1 http://url2)
+      urls = %w[http://url1.net http://url2.com]
       work = @sp.download_and_parse_chapters_into_story(urls, { pseuds: [storyparser_user.default_pseud], do_not_set_current_author: false })
       work.save
       actual_date = work.revised_at.to_date
@@ -280,6 +280,24 @@ describe StoryParser do
     end
   end
 
+  describe "#convert_revised_at" do
+    it "converts an all-digit date to a Time" do
+      expect(@sp.convert_revised_at("300106").to_date).to eq(Date.new(1970, 1, 4))
+    end
+
+    it "converts a well-formed date to a Date" do
+      expect(@sp.convert_revised_at("2001-01-10 13:45")).to eq(Date.new(2001, 1, 10))
+    end
+
+    it "returns an empty string for a date in the future" do
+      expect(@sp.convert_revised_at("2100-01-01")).to eq("")
+    end
+
+    it "returns an empty string for an unparseable date" do
+      expect(@sp.convert_revised_at("not a date")).to eq("")
+    end
+  end
+
   # Let the test get at external sites, but stub out anything containing certain keywords
   def mock_external
     curly_quotes = "String with non-ASCII “Curly quotes” and apostrophes’"
@@ -334,7 +352,7 @@ describe StoryParser do
     end
 
     it "does not throw an exception with non-ASCII characters in metadata fields" do
-      urls = %w[http://ascii-8bit http://utf-8 http://win-1252]
+      urls = %w[http://ascii-8bit.fr http://utf-8.es http://win-1252.pt]
       urls.each do |url|
         expect do
           @sp.download_and_parse_story(url, pseuds: [@user.default_pseud], do_not_set_current_author: false)
@@ -343,7 +361,7 @@ describe StoryParser do
     end
 
     it "ignores string terminators (AO3-2251)" do
-      story = @sp.download_and_parse_story("http://non-sgml-character-number-3", pseuds: [@user.default_pseud])
+      story = @sp.download_and_parse_story("http://non-sgml-character-number-3.da", pseuds: [@user.default_pseud])
       expect(story.chapters[0].content).to include("When I get out of here")
     end
   end

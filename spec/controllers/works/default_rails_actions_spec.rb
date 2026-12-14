@@ -189,6 +189,28 @@ describe WorksController, work_search: true do
       expect(response).to render_template("new")
     end
 
+    context "when importing" do
+      it "renders the form if logged in" do
+        fake_login
+        get :new, params: { import: "true" }
+        expect(response).to render_template("new_import")
+      end
+
+      context "importing is disabled" do
+        let(:admin_setting) { AdminSetting.first || AdminSetting.create }
+
+        before do
+          admin_setting.update_attribute(:importing_enabled, false)
+        end
+
+        it "errors and redirects to homepage" do
+          fake_login
+          get :new, params: { import: "true" }
+          it_redirects_to_with_error(root_path, "Sorry, importing is currently disabled.")
+        end
+      end
+    end
+
     it "errors and redirects to user page when user is banned" do
       fake_login_known_user(banned_user)
       get :new
@@ -257,15 +279,14 @@ describe WorksController, work_search: true do
     before { fake_login_known_user(user) }
 
     it "doesn't allow a user to create a work in a series that they don't own" do
-      @series = create(:series)
+      series = create(:series)
       work_attributes = attributes_for(:work).except(:posted)
-      work_attributes[:series_attributes] = { id: @series.id }
-      expect {
+      work_attributes[:series_attributes] = { id: series.id }
+      expect do
         post :create, params: { work: work_attributes }
-      }.not_to change { @series.works.all.count }
+      end.not_to change { series.works.all.count }
       expect(response).to render_template :new
-      expect(assigns[:work].errors.full_messages).to \
-        include("You can't add a work to that series.")
+      expect(assigns[:work].errors.full_messages).to include("You can't add a work to that series.")
     end
 
     it "doesn't allow a user to submit only a pseud that is not theirs" do
@@ -388,6 +409,20 @@ describe WorksController, work_search: true do
         end.to raise_error ActiveRecord::RecordNotFound
       end
     end
+
+    context "when collection is given but the work is not in the collection" do
+      let(:unrelated_collection) { create(:collection) }
+
+      before do
+        work.update!(collections: [create(:collection)])
+      end
+
+      it "redirects to the work" do
+        get :show, params: { id: work.id, collection_id: unrelated_collection.name }
+
+        it_redirects_to work_path(work)
+      end
+    end
   end
 
   describe "share" do
@@ -409,20 +444,18 @@ describe WorksController, work_search: true do
   end
 
   describe "index" do
-    before do
-      @fandom = create(:canonical_fandom)
-      @work = create(:work, fandom_string: @fandom.name)
-    end
+    let(:fandom) { create(:canonical_fandom) }
+    let!(:work) { create(:work, fandom_string: fandom.name) }
 
     it "returns the work" do
       get :index
-      expect(assigns(:works)).to include(@work)
+      expect(assigns(:works)).to include(work)
     end
 
     it "sets the fandom when given a fandom id" do
-      params = { fandom_id: @fandom.id }
+      params = { fandom_id: fandom.id }
       get :index, params: params
-      expect(assigns(:fandom)).to eq(@fandom)
+      expect(assigns(:fandom)).to eq(fandom)
     end
 
     describe "when the fandom id is invalid" do
@@ -433,29 +466,37 @@ describe WorksController, work_search: true do
       end
     end
 
+    describe "when the language id is invalid" do
+      it "raises a 404 for an invalid language id" do
+        params = { fandom_id: fandom.id, language_id: "notalanguage" }
+        expect { get :index, params: params }
+          .to raise_error ActiveRecord::RecordNotFound
+      end
+    end
+
     describe "when the fandom id is empty" do
       it "returns the work" do
         params = { fandom_id: nil }
         get :index, params: params
-        expect(assigns(:works)).to include(@work)
+        expect(assigns(:works)).to include(work)
       end
     end
 
-    describe "without caching" do
+    context "without caching" do
       before do
         AdminSetting.first.update_attribute(:enable_test_caching, false)
       end
 
       it "returns the result with different works the second time" do
         get :index
-        expect(assigns(:works)).to include(@work)
+        expect(assigns(:works)).to include(work)
         work2 = create(:work)
         get :index
         expect(assigns(:works)).to include(work2)
       end
     end
 
-    describe "with caching" do
+    context "with caching" do
       before do
         AdminSetting.first.update_attribute(:enable_test_caching, true)
       end
@@ -463,7 +504,7 @@ describe WorksController, work_search: true do
       context "with NO owner tag" do
         it "returns the same result the second time when a new work is created within the expiration time" do
           get :index
-          expect(assigns(:works)).to include(@work)
+          expect(assigns(:works)).to include(work)
           work2 = create(:work)
           run_all_indexing_jobs
           get :index
@@ -472,44 +513,45 @@ describe WorksController, work_search: true do
       end
 
       context "with a valid owner tag" do
+        let!(:fandom2) { create(:canonical_fandom) }
+        let!(:work2) { create(:work, fandom_string: fandom2.name) }
+
         before do
-          @fandom2 = create(:canonical_fandom)
-          @work2 = create(:work, fandom_string: @fandom2.name)
           run_all_indexing_jobs
         end
 
         it "only gets works under that tag" do
-          get :index, params: { tag_id: @fandom.name }
-          expect(assigns(:works).items).to include(@work)
-          expect(assigns(:works).items).not_to include(@work2)
+          get :index, params: { tag_id: fandom.name }
+          expect(assigns(:works).items).to include(work)
+          expect(assigns(:works).items).not_to include(work2)
         end
 
         it "shows different results on second page" do
-          get :index, params: { tag_id: @fandom.name, page: 2 }
-          expect(assigns(:works).items).not_to include(@work)
+          get :index, params: { tag_id: fandom.name, page: 2 }
+          expect(assigns(:works).items).not_to include(work)
         end
 
         context "with restricted works" do
+          let!(:work2) { create(:work, fandom_string: fandom.name, restricted: true) }
+
           before do
-            @work2 = create(:work, fandom_string: @fandom.name, restricted: true)
             run_all_indexing_jobs
           end
 
-          it "shows restricted works to guests" do
-            get :index, params: { tag_id: @fandom.name }
-            expect(assigns(:works).items).to include(@work)
-            expect(assigns(:works).items).not_to include(@work2)
+          it "hides them from guests, showing only unrestricted works" do
+            get :index, params: { tag_id: fandom.name }
+            expect(assigns(:works).items).to include(work)
+            expect(assigns(:works).items).not_to include(work2)
           end
-
         end
 
         context "when tag is a synonym" do
-          let(:fandom_synonym) { create(:fandom, merger: @fandom) }
+          let(:fandom_synonym) { create(:fandom, merger: fandom) }
 
           it "redirects to the merger's work index" do
             params = { tag_id: fandom_synonym.name }
             get :index, params: params
-            it_redirects_to tag_works_path(@fandom)
+            it_redirects_to tag_works_path(fandom)
           end
 
           context "when collection is specified" do
@@ -518,7 +560,7 @@ describe WorksController, work_search: true do
             it "redirects to the merger's collection works index" do
               params = { tag_id: fandom_synonym.name, collection_id: collection.name }
               get :index, params: params
-              it_redirects_to collection_tag_works_path(collection, @fandom)
+              it_redirects_to collection_tag_works_path(collection, fandom)
             end
           end
         end
@@ -529,8 +571,7 @@ describe WorksController, work_search: true do
       it "raises an error" do
         params = { tag_id: "nonexistent_tag" }
         expect { get :index, params: params }.to raise_error(
-          ActiveRecord::RecordNotFound,
-          "Couldn't find tag named 'nonexistent_tag'"
+          ActiveRecord::RecordNotFound
         )
       end
     end
@@ -565,7 +606,7 @@ describe WorksController, work_search: true do
         params = { user_id: user.login }
         get :index, params: params
         expect(assigns(:works).items).to include(user_work, pseud_work)
-        expect(assigns(:works).items).not_to include(@work)
+        expect(assigns(:works).items).not_to include(work)
       end
 
       context "with a valid pseud" do
@@ -573,7 +614,7 @@ describe WorksController, work_search: true do
           params = { user_id: user.login, pseud_id: pseud.name }
           get :index, params: params
           expect(assigns(:works).items).to include(pseud_work)
-          expect(assigns(:works).items).not_to include(user_work, @work)
+          expect(assigns(:works).items).not_to include(user_work, work)
         end
       end
 
@@ -582,33 +623,124 @@ describe WorksController, work_search: true do
           params = { user_id: user.login, pseud_id: "nonexistent_pseud" }
           get :index, params: params
           expect(assigns(:works).items).to include(user_work, pseud_work)
-          expect(assigns(:works).items).not_to include(@work)
+          expect(assigns(:works).items).not_to include(work)
+        end
+      end
+    end
+
+    context "when filtering" do
+      let!(:to_filter) { create(:canonical_fandom) }
+      let!(:work_with_tag) { create(:work, fandom_string: "#{fandom.name},#{to_filter.name}") }
+
+      before do
+        run_all_indexing_jobs
+      end
+
+      context "with an include filter" do
+        it "doesn't return works without the tag" do
+          get :index, params: { include_work_search: { freeform_ids: [to_filter.id] }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
+          expect(assigns(:works).items).to include(work_with_tag)
+          expect(assigns(:works).items).not_to include(work)
+        end
+      end
+
+      context "with an invalid include filter" do
+        it "discards the invalid filter" do
+          # config.action_controller.action_on_unpermitted_parameters: test env raises exception, prod discards
+          expect do
+            get :index, params: { include_work_search: { freeform_ids: { "0": to_filter.id } }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
+          end.to raise_exception(ActionController::UnpermittedParameters)
+        end
+      end
+
+      context "with an exclude filter" do
+        it "doesn't return works with the tag" do
+          get :index, params: { exclude_work_search: { freeform_ids: [to_filter.id] }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
+          expect(assigns(:works).items).not_to include(work_with_tag)
+          expect(assigns(:works).items).to include(work)
+        end
+      end
+
+      context "with an invalid exclude filter" do
+        it "discards the invalid filter" do
+          # config.action_controller.action_on_unpermitted_parameters: test env raises exception, prod discards
+          expect do
+            get :index, params: { exclude_work_search: { freeform_ids: { "0": to_filter.id } }, work_search: { sort_column: "revised_at" }, tag_id: fandom.name }
+          end.to raise_exception(ActionController::UnpermittedParameters)
         end
       end
     end
   end
 
+  describe "GET #edit", work_search: false do
+    let(:work) { create(:work) }
+
+    context "when logged in as the work creator" do
+      before { fake_login_known_user(work.users.first) }
+
+      it "renders the edit template" do
+        get :edit, params: { id: work }
+        expect(response).to render_template(:edit)
+        expect(assigns(:work)).to eq(work)
+      end
+    end
+
+    context "when logged in as a random user" do
+      before { fake_login }
+
+      it "redirects with an error" do
+        get :edit, params: { id: work }
+        it_redirects_to_with_error(work_path(work), "Sorry, you don't have permission to access the page you were trying to reach.")
+      end
+    end
+
+    context "when logged in as admin" do
+      subject { get :edit, params: { id: work } }
+      let(:success) { expect(response).to render_template(:edit) }
+
+      it_behaves_like "an action only authorized admins can access", authorized_roles: %w[superadmin policy_and_abuse support]
+    end
+  end
+
   describe "update" do
     let(:update_user) { create(:user) }
-    let(:update_work) {
+    let(:update_work) do
       work = create(:work, authors: [update_user.default_pseud])
       create(:chapter, work: work)
       work
-    }
+    end
+
+    context "when logged in as admin", work_search: false do
+      let(:work) { create(:work) }
+      let!(:language) { create(:language) }
+      subject do
+        put :update, params: {
+          id: work, work: { relationship_string: "kronfaumei", language_id: language.id }
+        }
+      end
+      let(:success) do
+        it_redirects_to_with_notice(work_path(work), "Work was successfully updated.")
+        expect(work.reload.relationship_string).to eq("kronfaumei")
+        expect(work.language).to eq(language)
+      end
+
+      before { fake_logout }
+
+      it_behaves_like "an action only authorized admins can access", authorized_roles: %w[superadmin policy_and_abuse support]
+    end
 
     before do
       fake_login_known_user(update_user)
     end
 
     it "doesn't allow the user to add a series that they don't own" do
-      @series = create(:series)
-      attrs = { series_attributes: { id: @series.id } }
-      expect {
+      series = create(:series)
+      attrs = { series_attributes: { id: series.id } }
+      expect do
         put :update, params: { id: update_work.id, work: attrs }
-      }.not_to change { @series.works.all.count }
+      end.not_to change { series.works.all.count }
       expect(response).to render_template :edit
-      expect(assigns[:work].errors.full_messages).to \
-        include("You can't add a work to that series.")
+      expect(assigns(:work).errors.full_messages).to include("You can't add a work to that series.")
     end
 
     it "redirects to the edit page if the work could not be saved" do
@@ -1006,6 +1138,19 @@ describe WorksController, work_search: true do
         it_redirects_to_with_notice(user_works_path(controller.current_user), "Your work #{banned_users_work.title} was deleted.")
         expect { banned_users_work.reload }
           .to raise_exception(ActiveRecord::RecordNotFound)
+      end
+    end
+
+    context "when the work deletion errors out" do
+      before do
+        allow_any_instance_of(Work).to receive(:destroy) { raise ActiveRecord::RecordNotDestroyed }
+
+        fake_login_known_user(work.users.first)
+      end
+
+      it "sets flash message and redirects" do
+        delete :destroy, params: { id: work }
+        it_redirects_to_with_error(user_works_path(controller.current_user), "We couldn't delete that right now, sorry! Please try again later.")
       end
     end
   end

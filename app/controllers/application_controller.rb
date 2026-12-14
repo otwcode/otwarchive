@@ -1,5 +1,4 @@
 class ApplicationController < ActionController::Base
-  include ActiveStorage::SetCurrent
   include Pundit::Authorization
   protect_from_forgery with: :exception, prepend: true
   rescue_from ActionController::InvalidAuthenticityToken, with: :display_auth_error
@@ -26,7 +25,9 @@ class ApplicationController < ActionController::Base
   end
 
   rescue_from Rack::Timeout::RequestTimeoutException, with: :raise_timeout
-  
+
+  rescue_from ActionView::MissingTemplate, with: :raise_not_found
+
   def raise_timeout
     redirect_to timeout_error_path
   end
@@ -104,6 +105,7 @@ class ApplicationController < ActionController::Base
   helper_method :logged_in?
   helper_method :logged_in_as_admin?
   helper_method :guest?
+  helper_method :privileged_collection_admin?
 
   # Title helpers
   helper_method :process_title
@@ -353,12 +355,68 @@ public
     @collection = Collection.find_by(name: params[:collection_id]) if params[:collection_id]
   end
 
+  # obj_name: "work", "bookmark", or "collection" (used in the respective controllers)
+  def load_owner(obj_name)
+    @work = Work.find(params[:work_id]) if params[:work_id].present?
+    @collection = Collection.find_by!(name: params[:collection_id]) if params[:collection_id].present?
+    @language = Language.find_by!(short: params[:language_id]) if params[:language_id].present?
+
+    if params[:user_id].present?
+      @user = User.find_by!(login: params[:user_id])
+      if params[:pseud_id].present?
+        @pseud = @user.pseuds.find_by(name: params[:pseud_id])
+        raise ActiveRecord::RecordNotFound, "Couldn't find pseud named '#{params[:pseud_id]}'" if @pseud.blank? && obj_name == "bookmark"
+      end
+    end
+
+    if params[:tag_id].present?
+      @tag = Tag.find_by_name!(params[:tag_id])
+      unless @tag.canonical?
+        redirect_to tag_path(@tag) and return if @tag.merger.blank?
+
+        redirect_to url_for(action: :index, tag_id: @tag.merger, only_path: true) and return
+      end
+    end
+
+    # can't factor out shared user/collection/tag variables because precedence matters
+    @owner = case obj_name
+             when "work"
+               @pseud || @user || @collection || @tag || @language
+             when "bookmark"
+               @bookmarkable || @pseud || @user || @collection || @tag
+             when "collection"
+               @user || @work || @collection || @tag
+             end
+  end
+
+  def privileged_collection_admin?
+    policy(Collection).access?
+  end
+
+  def users_or_privileged_collection_admins_only
+    return if logged_in? || privileged_collection_admin?
+
+    logged_in_as_admin? ? admin_only_access_denied : access_denied
+  end
+
   def collection_maintainers_only
     logged_in? && @collection && @collection.user_is_maintainer?(current_user) || access_denied
   end
 
+  def collection_maintainers_or_privileged_admins_only
+    return if (logged_in? && @collection && @collection.user_is_maintainer?(current_user)) || privileged_collection_admin?
+
+    logged_in_as_admin? ? admin_only_access_denied : access_denied
+  end
+
   def collection_owners_only
     logged_in? && @collection && @collection.user_is_owner?(current_user) || access_denied
+  end
+
+  def collection_owners_or_privileged_admins_only
+    return if (logged_in? && @collection && @collection.user_is_owner?(current_user)) || privileged_collection_admin?
+
+    logged_in_as_admin? ? admin_only_access_denied : access_denied
   end
 
   def not_allowed(fallback=nil)

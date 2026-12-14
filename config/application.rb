@@ -1,6 +1,13 @@
 require_relative "boot"
 
-require "rails/all"
+require "rails"
+require "active_model/railtie"
+require "active_job/railtie"
+require "active_record/railtie"
+require "action_controller/railtie"
+require "action_mailer/railtie"
+require "action_view/railtie"
+require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -10,8 +17,18 @@ module Otwarchive
   class Application < Rails::Application
     app_config = YAML.safe_load_file(Rails.root.join("config/config.yml"))
     app_config.merge!(YAML.safe_load_file(Rails.root.join("config/local.yml"))) if File.exist?(Rails.root.join("config/local.yml"))
+    if ENV["SECRETS_FROM_STDIN"] && !$stdin.tty?
+      injected = YAML.safe_load($stdin.read) || {}
+      app_config.merge!(injected)
+      # Reset fd 0 to /dev/null
+      $stdin.reopen(File::NULL, "r")
+    end
     ::ArchiveConfig = OpenStruct.new(app_config)
 
+    # If the secrets didn't load properly, bail before we save messed up data to
+    # the database
+    raise "Encryption keys not loaded" unless ArchiveConfig.SESSION_SECRET && ArchiveConfig.ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+    
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
@@ -23,6 +40,8 @@ module Otwarchive
     # in config/environments, which are processed later.
 
     config.load_defaults 8.1
+
+    config.active_support.message_serializer = :json
 
     %w[
       app/models/challenge_models
@@ -42,7 +61,7 @@ module Otwarchive
       :en, :af, :ar, :bg, :bn, :ca, :cs, :cy, :da, :de, :el, :es, :fa, :fi,
       :fil, :fr, :he, :hi, :hr, :hu, :id, :it, :ja, :ko, :lt, :lv, :mk,
       :mr, :ms, :nb, :nl, :pl, :"pt-BR", :"pt-PT", :ro, :ru, :scr, :sk, :sl,
-      :sv, :th, :tr, :uk, :vi, :"zh-CN"
+      :sv, :th, :tr, :uk, :vi, :"zh-Hans"
     ]
 
     # Set Time.zone default to the specified zone and make Active Record auto-convert to this zone.
@@ -90,10 +109,9 @@ module Otwarchive
       BCrypt::Password
     ]
 
-    # Set admin two-factor authentication keys
-    config.active_record.encryption.primary_key = ENV["ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY"]
-    config.active_record.encryption.deterministic_key = ENV["ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY"]
-    config.active_record.encryption.key_derivation_salt = ENV["ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT"]
+    config.active_record.encryption.primary_key = ArchiveConfig.ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+    config.active_record.encryption.deterministic_key = ArchiveConfig.ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY
+    config.active_record.encryption.key_derivation_salt = ArchiveConfig.ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT
 
     # handle errors with custom error pages:
     config.exceptions_app = self.routes
@@ -137,21 +155,6 @@ module Otwarchive
                                                   authentication: ArchiveConfig.SMTP_AUTHENTICATION
                                                 })
     end
-
-    # Disable ActiveStorage things that we don't need and can hit the DB hard
-    config.active_storage.analyzers = []
-    config.active_storage.previewers = []
-
-    # Set ActiveStorage queue name
-    config.active_storage.queues.mirror = :active_storage
-    config.active_storage.queues.preview_image = :active_storage
-    config.active_storage.queues.purge = :active_storage
-    config.active_storage.queues.transform = :active_storage
-
-    config.active_storage.web_image_content_types = %w[image/png image/jpeg image/gif]
-
-    # Do not enable YJIT automatically once we upgrade to Ruby 3.3
-    config.yjit = false
 
     # Use secret from archive config
     config.secret_key_base = ArchiveConfig.SESSION_SECRET

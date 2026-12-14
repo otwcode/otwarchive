@@ -5,6 +5,20 @@ describe CollectionsController, collection_search: true do
   include RedirectExpectationHelper
 
   describe "POST #create" do
+    context "when the challenge type is invalid" do
+      it "redirects to the new collection form without creating a collection" do
+        fake_login
+        collection_attributes = attributes_for(:collection)
+
+        expect do
+          post :create, params: { collection: collection_attributes, challenge_type: "FooBar" }
+        end.not_to change(Collection, :count)
+
+        expect(response).to redirect_to(new_collection_path)
+        expect(flash[:error]).to eq("FooBar is not a valid challenge type.")
+      end
+    end
+
     context "when the header_image_url is invalid" do
       it "fails validation but does not result in error 500" do
         fake_login
@@ -16,6 +30,22 @@ describe CollectionsController, collection_search: true do
         expect(collection.errors[:header_image_url]).to include("is not a valid URL.")
         # but does not result in error 500
         expect(response.status).not_to be >= 500
+      end
+    end
+  end
+
+  describe "PATCH #update" do
+    context "when the challenge type is invalid" do
+      it "redirects to the edit form without changing the collection" do
+        collection = create(:collection, challenge: create(:gift_exchange))
+        fake_login_known_user(collection.owners.first.user)
+
+        expect do
+          patch :update, params: { id: collection.to_param, collection: { title: "Changed title" }, challenge_type: "FooBar" }
+        end.not_to change { collection.reload.attributes }
+
+        expect(response).to redirect_to(edit_collection_path(collection))
+        expect(flash[:error]).to eq("FooBar is not a valid challenge type.")
       end
     end
   end
@@ -39,7 +69,7 @@ describe CollectionsController, collection_search: true do
     let!(:participant) { create(:collection_participant, collection: prompt_meme_collection) }
     let!(:moderator) { create(:collection_participant, participant_role: CollectionParticipant::MODERATOR, collection: prompt_meme_collection) }
     let!(:item) do
-      create(:collection_item, user_approval_status: "approved", collection_approval_status: "approved", work: create(:work, restricted: false), collection: prompt_meme_collection)
+      create(:collection_item, user_approval_status: "approved", collection_approval_status: "approved", item: create(:work, restricted: false), collection: prompt_meme_collection)
     end
 
     before do
@@ -319,6 +349,30 @@ describe CollectionsController, collection_search: true do
           get :show, params: { id: "nonexistent" }
         end.to raise_error ActiveRecord::RecordNotFound
       end
+    end
+  end
+
+  describe "admin access to owner pages" do
+    authorized_roles = %w[support policy_and_abuse superadmin].freeze
+    let(:collection) { create(:collection) }
+
+    describe "GET #edit" do
+      subject { get :edit, params: { id: collection.name } }
+
+      let(:success) do
+        expect(response).to have_http_status(:success)
+        expect(response).to render_template(:edit)
+      end
+
+      it_behaves_like "an action only authorized admins can access", authorized_roles: authorized_roles
+    end
+
+    it "does not allow support admins to update" do
+      fake_login_admin(create(:support_admin))
+
+      put :update, params: { id: collection.name, collection: { title: "Changed title" } }
+
+      it_redirects_to_user_login_with_error
     end
   end
 end

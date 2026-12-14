@@ -1,6 +1,6 @@
 class BookmarksController < ApplicationController
   before_action :load_collection
-  before_action :load_owner, only: [:index]
+  before_action :load_bookmark_owner, only: [:index]
   before_action :load_bookmarkable, only: [:index, :new, :create]
   before_action :users_only, only: [:new, :create, :edit, :update]
   before_action :check_user_status, only: [:new, :create, :edit, :update]
@@ -75,20 +75,22 @@ class BookmarksController < ApplicationController
       options = params[:bookmark_search].present? ? bookmark_search_params : {}
 
       if params[:include_bookmark_search].present?
-        params[:include_bookmark_search].keys.each do |key|
+        include_params = bookmark_filter_params(:include_bookmark_search)
+        include_params.each_key do |key|
           options[key] ||= []
-          options[key] << params[:include_bookmark_search][key]
+          options[key] << include_params[key]
           options[key].flatten!
         end
       end
 
       if params[:exclude_bookmark_search].present?
-        params[:exclude_bookmark_search].keys.each do |key|
+        exclude_params = bookmark_filter_params(:exclude_bookmark_search)
+        exclude_params.each_key do |key|
           # Keep bookmarker tags separate, so we can search for them on bookmarks
           # and search for the rest on bookmarkables
           options_key = key == "tag_ids" ? :excluded_bookmark_tag_ids : :excluded_tag_ids
           options[options_key] ||= []
-          options[options_key] << params[:exclude_bookmark_search][key]
+          options[options_key] << exclude_params[key]
           options[options_key].flatten!
         end
       end
@@ -98,7 +100,6 @@ class BookmarksController < ApplicationController
 
       if @owner.present?
         @search = BookmarkSearchForm.new(options.merge(faceted: true, parent: @owner))
-
         if @user.blank?
           # When it's not a particular user's bookmarks, we want
           # to list *bookmarkable* items to avoid duplication
@@ -112,7 +113,6 @@ class BookmarksController < ApplicationController
           flash_search_warnings(@bookmarks)
           @facets = @bookmarks.facets
         end
-
         if @search.options[:excluded_tag_ids].present? || @search.options[:excluded_bookmark_tag_ids].present?
           # Excluded tags do not appear in search results, so we need to generate empty facets
           # to keep them as checkboxes on the filters.
@@ -208,56 +208,9 @@ class BookmarksController < ApplicationController
   # PUT /bookmarks/1
   # PUT /bookmarks/1.xml
   def update
-    new_collections = []
-    unapproved_collections = []
-    errors = []
-    bookmark_params[:collection_names]&.split(",")&.map(&:strip)&.uniq&.each do |collection_name|
-      collection = Collection.find_by(name: collection_name)
-      if collection.nil?
-        errors << ts("%{name} does not exist.", name: collection_name)
-      else
-        if @bookmark.collections.include?(collection)
-          next
-        elsif collection.closed? && !collection.user_is_maintainer?(User.current_user)
-          errors << ts("%{title} is closed to new submissions.", title: collection.title)
-        elsif @bookmark.add_to_collection(collection) && @bookmark.save
-          if @bookmark.approved_collections.include?(collection)
-            new_collections << collection
-          else
-            unapproved_collections << collection
-          end
-        else
-          errors << ts("Something went wrong trying to add collection %{title}, sorry!", title: collection.title)
-        end
-      end
-    end
-
-    # messages to the user
-    unless errors.empty?
-      flash[:error] = ts("We couldn't add your submission to the following collections: ") + errors.join("<br />")
-    end
-
-    unless new_collections.empty?
-      flash[:notice] = ts("Added to collection(s): %{collections}.",
-                          collections: new_collections.collect(&:title).join(", "))
-    end
-    unless unapproved_collections.empty?
-      flash[:notice] = flash[:notice] ? flash[:notice] + " " : ""
-      flash[:notice] += if unapproved_collections.size > 1
-                          ts("You have submitted your bookmark to moderated collections (%{all_collections}). It will not become a part of those collections until it has been approved by a moderator.", all_collections: unapproved_collections.map(&:title).join(", "))
-                        else
-                          ts("You have submitted your bookmark to the moderated collection '%{collection}'. It will not become a part of the collection until it has been approved by a moderator.", collection: unapproved_collections.first.title)
-                        end
-    end
-
-    flash[:notice] = (flash[:notice]).html_safe unless flash[:notice].blank?
-    flash[:error] = (flash[:error]).html_safe unless flash[:error].blank?
-
-    if @bookmark.update(bookmark_params) && errors.empty?
-      flash[:notice] = flash[:notice] ? " " + flash[:notice] : ""
-      flash[:notice] = ts("Bookmark was successfully updated.").html_safe + flash[:notice]
-      flash[:notice] += t("bookmarks.create.warnings.private_bookmark_added_to_collection") if new_collections.any? || unapproved_collections.any?
-      flash[:notice] = flash[:notice].html_safe
+    if @bookmark.update(bookmark_params)
+      flash[:notice] = t("bookmarks.update.bookmark_updated")
+      new_moderated_collections_message
       redirect_to(@bookmark)
     else
       @bookmarkable = @bookmark.bookmarkable
@@ -288,38 +241,20 @@ class BookmarksController < ApplicationController
   def destroy
     @bookmark.destroy
     flash[:notice] = ts("Bookmark was successfully deleted.")
+    # We check that the URL from where the bookmark was deleted is a list of bookmarks. If it is not, we cannot redirect the user back since it would cause a 404 error
+    if %r{(/bookmarks\z)|(bookmarks/search\z)}.match?(URI.parse(request.referer).path)
+      redirect_back_or_to user_bookmarks_path(current_user)
+    else
+      redirect_to user_bookmarks_path(current_user)
+    end
+  rescue URI::InvalidURIError
     redirect_to user_bookmarks_path(current_user)
   end
 
   protected
 
-  def load_owner
-    if params[:user_id].present?
-      @user = User.find_by(login: params[:user_id])
-      unless @user
-        raise ActiveRecord::RecordNotFound, "Couldn't find user named '#{params[:user_id]}'"
-      end
-      if params[:pseud_id].present?
-        @pseud = @user.pseuds.find_by(name: params[:pseud_id])
-        unless @pseud
-          raise ActiveRecord::RecordNotFound, "Couldn't find pseud named '#{params[:pseud_id]}'"
-        end
-      end
-    end
-    if params[:tag_id]
-      @tag = Tag.find_by_name(params[:tag_id])
-      unless @tag
-        raise ActiveRecord::RecordNotFound, "Couldn't find tag named '#{params[:tag_id]}'"
-      end
-      unless @tag.canonical?
-        if @tag.merger.present?
-          redirect_to tag_bookmarks_path(@tag.merger) and return
-        else
-          redirect_to tag_path(@tag) and return
-        end
-      end
-    end
-    @owner = @bookmarkable || @pseud || @user || @collection || @tag
+  def load_bookmark_owner
+    load_owner("bookmark")
   end
 
   def index_page_title
@@ -349,6 +284,27 @@ class BookmarksController < ApplicationController
         pseud_ids.include?(b.pseud_id)
       end
     end
+  end
+
+  # Flash a message about the new moderated collections that the user has
+  # submitted their bookmark to.
+  def new_moderated_collections_message
+    new_moderated_collections = @bookmark.collection_items
+      .select(&:previously_new_record?)
+      .select(&:unreviewed_by_collection?)
+      .map(&:collection)
+
+    return if new_moderated_collections.blank?
+
+    links = new_moderated_collections.map do |collection|
+      view_context.link_to(collection.title, collection_path(collection))
+    end
+
+    message = t("bookmarks.new_moderated_collections_message_html",
+                count: new_moderated_collections.length,
+                collections: view_context.safe_join(links, ", "))
+
+    flash[:notice] = view_context.safe_join([flash[:notice], message].compact, " ")
   end
 
   private
@@ -395,6 +351,20 @@ class BookmarksController < ApplicationController
       relationship_ids: [],
       freeform_ids: [],
       tag_ids: [],
+    )
+  end
+
+  def bookmark_filter_params(key)
+    params[key].permit(
+      rating_ids: [],
+      warning_ids: [], # backwards compatibility
+      archive_warning_ids: [],
+      category_ids: [],
+      fandom_ids: [],
+      character_ids: [],
+      relationship_ids: [],
+      freeform_ids: [],
+      tag_ids: []
     )
   end
 end

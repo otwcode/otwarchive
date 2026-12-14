@@ -101,24 +101,29 @@ class TagsController < ApplicationController
                 Work
               when "chapter"
                 Chapter
+              when "request"
+                Request
+              when "externalwork"
+                ExternalWork
               end
       @display_creation = model.find(params[:creation_id]) if model.is_a? Class
 
-      # Tags aren't directly on series, so we need to handle them differently
-      if params[:creation_type] == 'Series'
-        if params[:tag_type] == 'warnings'
-          @display_tags = @display_creation.works.visible.collect(&:archive_warnings).flatten.compact.uniq.sort
-        else
-          @display_tags = @display_creation.works.visible.collect(&:freeforms).flatten.compact.uniq.sort
-        end
-      else
-        @display_tags = case params[:tag_type]
-                        when 'warnings'
+      # Tags aren't directly on Series, so we need to handle them differently
+      @display_tags = if params[:creation_type] == "Series"
+                        case params[:tag_type]
+                        when "warnings"
+                          @display_creation.works.visible.collect(&:archive_warnings).flatten.compact.uniq.sort
+                        when "freeforms"
+                          @display_creation.works.visible.collect(&:freeforms).flatten.compact.uniq.sort
+                        end
+                      else
+                        case params[:tag_type]
+                        when "warnings"
                           @display_creation.archive_warnings
-                        when 'freeforms'
+                        when "freeforms"
                           @display_creation.freeforms
                         end
-      end
+                      end
 
       # The string used in views/tags/show_hidden.js.erb
       if params[:tag_type] == 'warnings'
@@ -224,16 +229,14 @@ class TagsController < ApplicationController
 
     # update everything except for the synonym,
     # so that the associations are there to move when the synonym is created
-    syn_string = params[:tag].delete(:syn_string)
-    new_tag_type = params[:tag].delete(:type)
+    syn_string = params[:tag]&.delete(:syn_string)
+    new_tag_type = params[:tag]&.delete(:type)
 
     # Limiting the conditions under which you can update the tag type
     types = logged_in_as_admin? ? (Tag::USER_DEFINED + %w[Media]) : Tag::USER_DEFINED
     @tag = @tag.recategorize(new_tag_type) if @tag.can_change_type? && (types + %w[UnsortedTag]).include?(new_tag_type)
 
-    unless params[:tag].empty?
-      @tag.attributes = tag_params
-    end
+    @tag.attributes = tag_params if params[:tag].present?
 
     @tag.syn_string = syn_string if @tag.errors.empty? && @tag.save
 
