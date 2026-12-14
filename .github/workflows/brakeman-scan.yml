@@ -18,8 +18,10 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   code-quality: write
-  security-events: read
+  contents: read
+  security-events: write
 
 jobs:
   brakeman-scan:
