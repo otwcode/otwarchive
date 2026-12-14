@@ -140,7 +140,7 @@ jobs:
             cassette-library-${{ hashFiles(matrix.tests.arguments) }}-
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1.348.0
+        uses: ruby/setup-ruby@v1.349.0
         with:
           bundler-cache: true
 

@@ -34,7 +34,7 @@ jobs:
       uses: actions/checkout@v7.0.1
 
     - name: Setup Ruby and run bundle install
-      uses: ruby/setup-ruby@v1.348.0
+      uses: ruby/setup-ruby@v1.349.0
       with:
         bundler-cache: true
 
