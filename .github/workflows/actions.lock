@@ -8,11 +8,11 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'codecov/codecov-action@v7.1.1'
-        - 'ruby/setup-ruby@v1.348.0'
+        - 'ruby/setup-ruby@v1.349.0'
     '.github/workflows/brakeman-scan.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/codeql-action@v4.39.5'
-        - 'ruby/setup-ruby@v1.348.0'
+        - 'ruby/setup-ruby@v1.349.0'
     '.github/workflows/deploy.yml':
         - 'appleboy/ssh-action@v1.2.5'
     '.github/workflows/labeler.yml':
@@ -20,12 +20,12 @@ workflows:
     '.github/workflows/phrase-export-checks.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'ruby/setup-ruby@v1.348.0'
+        - 'ruby/setup-ruby@v1.349.0'
     '.github/workflows/reviewdog.yml':
         - 'actions/checkout@v7.0.1'
         - 'otwcode/action-erblint@patch/f830853'
         - 'reviewdog/action-rubocop@v2.23.0'
-        - 'ruby/setup-ruby@v1.348.0'
+        - 'ruby/setup-ruby@v1.349.0'
     '.github/workflows/verify-lock.yaml.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
@@ -87,8 +87,8 @@ dependencies:
         commit: 'sha1-3ed4a947f3051b184d27eac7ac903d3fe68563ed'
         owner_id: 48765237
         repo_id: 221548118
-    'ruby/setup-ruby@v1.348.0':
-        ref: 'v1.348.0'
-        commit: 'sha1-7eaac3fe3108dfb746bef3a3c1a21344d57923c7'
+    'ruby/setup-ruby@v1.349.0':
+        ref: 'v1.349.0'
+        commit: 'sha1-d04e0ade5751d863a3a446549819cebffb0a6973'
         owner_id: 210414
         repo_id: 231208785
