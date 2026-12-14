@@ -194,9 +194,9 @@ module NavigationHelpers
       collection = Collection.find_by(title: Regexp.last_match(1))
       collection_assignment_path(collection, collection.assignments.first)
     when /^the "(.*)" participants page$/i                     # e.g. when I go to the "Collection name" participants page
-      collection_participants_path(Collection.find_by(title: $1))
+      collection_participants_path(Collection.find_by(title: Regexp.last_match(1)))
     when /^the "(.*)" people page$/i                           # e.g. when I go to the "Collection name" people page
-      collection_people_path(Collection.find_by(title: $1))
+      collection_people_path(Collection.find_by(title: Regexp.last_match(1)))
     when /^"(.*)" collection's url$/i                          # e.g. when I go to "Collection name" collection's url
       collection_url(Collection.find_by(title: $1))
     when /^the "(.*)" claims page for the current user$/       # e.g. when I go to the "Collection name" claims page for the current user
