@@ -7,10 +7,17 @@ class Users::SessionsController < Devise::SessionsController
   def create
     super do |resource|
       unless resource.remember_me
-        message = ts(" <strong>You'll stay logged in for %{number} weeks even if you close your browser, so make sure to log out if you're using a public or shared computer.</strong>", number: ArchiveConfig.DEFAULT_SESSION_LENGTH_IN_WEEKS)
+        message = helpers.tag.strong(t("users.sessions.no_remember_me_warning",
+                                       count: ArchiveConfig.DEFAULT_SESSION_LENGTH_IN_WEEKS))
       end
       flash[:notice] += message unless message.nil?
-      flash[:notice] = flash[:notice].html_safe
+      flash[:notice] = helpers.tag.p(flash[:notice].html_safe) unless flash[:notice].empty?
+
+      if resource.suspended?
+        flash[:notice] += helpers.tag.p(suspension_notice(resource))
+      elsif resource.banned?
+        flash[:notice] += helpers.tag.p(ban_notice)
+      end
     end
   end
 
