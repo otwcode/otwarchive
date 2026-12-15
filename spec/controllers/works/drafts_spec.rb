@@ -18,7 +18,7 @@ describe WorksController do
     create(:draft, authors: [drafts_user_pseud], title: "Other pseud work")
   end
 
-  describe "drafts" do
+  describe "GET #drafts" do
     context "when no user_id is specified" do
       it "redirects to the user controller and display an appropriate error message" do
         get :drafts
@@ -64,6 +64,30 @@ describe WorksController do
         get :drafts, params: { user_id: drafts_user.login, pseud_id: drafts_user_pseud.name }
         expect(assigns(:works)).to include(other_pseud_work)
         expect(assigns(:works)).not_to include(default_pseud_work)
+      end
+
+      context "when user is suspended" do
+        before do
+          drafts_user.update!(suspended: true, suspended_until: 1.week.from_now)
+        end
+
+        it "displays no errors" do
+          get :drafts, params: { user_id: drafts_user.login }
+          expect(response).to have_http_status(:ok)
+          expect(flash[:error]).to be_nil
+        end
+      end
+
+      context "when user is banned" do
+        before do
+          drafts_user.update!(banned: true)
+        end
+
+        it "displays no errors" do
+          get :drafts, params: { user_id: drafts_user.login }
+          expect(response).to have_http_status(:ok)
+          expect(flash[:error]).to be_nil
+        end
       end
     end
 
