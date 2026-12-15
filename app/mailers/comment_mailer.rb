@@ -94,7 +94,22 @@ class CommentMailer < ApplicationMailer
   private
 
   def subject_for_commentable(comment)
-    name = comment.ultimate_parent.commentable_name.gsub("&gt;", ">").gsub("&lt;", "<").html_safe
+    name = if comment.ultimate_parent.is_a?(Tag)
+             comment.ultimate_parent.commentable_name.gsub(/&(gt|lt);/) do
+               {
+                 "gt" => ">",
+                 "lt" => "<"
+               }[Regexp.last_match(1)]
+             end.html_safe
+           else
+             comment.ultimate_parent.commentable_name.gsub(/&(gt|lt|amp);/) do
+               {
+                 "gt" => ">",
+                 "lt" => "<",
+                 "amp" => "&"
+               }[Regexp.last_match(1)]
+             end.html_safe
+           end
     if comment.ultimate_parent.is_a?(Tag)
       t(".subject.tag", app_name: ArchiveConfig.APP_SHORT_NAME, name: name)
     elsif comment.parent.is_a?(Chapter) && comment.parent.work.chaptered?
