@@ -7,28 +7,16 @@ class Users::SessionsController < Devise::SessionsController
   def create
     super do |resource|
       unless resource.remember_me
-        message = t("users.sessions.no_remember_me_warning_html",
-                    number: ArchiveConfig.DEFAULT_SESSION_LENGTH_IN_WEEKS)
+        message = helpers.tag.strong(t("users.sessions.no_remember_me_warning",
+                                       count: ArchiveConfig.DEFAULT_SESSION_LENGTH_IN_WEEKS))
       end
       flash[:notice] += message unless message.nil?
-      flash[:notice] = flash[:notice].html_safe
+      flash[:notice] = helpers.tag.p(flash[:notice].html_safe) unless flash[:notice].empty?
 
-      if resource.suspended? || resource.banned?
-        if resource.suspended?
-          suspension_end = effective_suspension_end_date(resource)
-          flash[:error] = t("users.status.suspension_notice_html",
-                            suspended_until: suspension_end,
-                            contact_abuse_link: view_context.link_to(
-                              t("users.contact_abuse"),
-                              new_abuse_report_path
-                            ))
-        else
-          flash[:error] = t("users.status.ban_notice_html",
-                            contact_abuse_link: view_context.link_to(
-                              t("users.contact_abuse"),
-                              new_abuse_report_path
-                            ))
-        end
+      if resource.suspended?
+        flash[:notice] += helpers.tag.p(suspension_notice(resource))
+      elsif resource.banned?
+        flash[:notice] += helpers.tag.p(ban_notice)
       end
     end
   end

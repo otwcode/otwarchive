@@ -474,8 +474,7 @@ public
 
   protected
 
-  # Calculates the effective suspension end date for display to users.
-  def effective_suspension_end_date(user)
+  def suspension_notice(user)
     suspension_end = user.suspended_until
 
     # Unban threshold is 6:51pm, 12 hours after the unsuspend_users rake task located in schedule.rb is run at 6:51am
@@ -483,43 +482,35 @@ public
 
     # If the stated suspension end date is after the unban threshold, we need to advance a day
     suspension_end = suspension_end.next_day(1) if suspension_end > unban_threshold
-    view_context.date_in_zone(suspension_end)
+    localized_suspension_end = helpers.date_in_zone(suspension_end)
+    t("users.status.suspension_notice_html",
+      suspended_until: localized_suspension_end,
+      contact_abuse_link: helpers.link_to(t("users.contact_abuse"), new_abuse_report_path))
+  end
+
+  def ban_notice
+    t("users.status.ban_notice_html",
+      app_name: ArchiveConfig.APP_SHORT_NAME,
+      contact_abuse_link: helpers.link_to(t("users.contact_abuse"), new_abuse_report_path))
   end
 
   # Prevents banned and suspended users from adding/editing content
   def check_user_status
-    if current_user.is_a?(User) && (current_user.suspended? || current_user.banned?)
-      if current_user.suspended?
-        suspension_end = effective_suspension_end_date(current_user)
-        flash[:error] = t("users.status.suspension_notice_html",
-                          suspended_until: suspension_end,
-                          contact_abuse_link: view_context.link_to(
-                            t("users.contact_abuse"),
-                            new_abuse_report_path
-                          ))
-      else
-        flash[:error] = t("users.status.ban_notice_html",
-                          contact_abuse_link: view_context.link_to(
-                            t("users.contact_abuse"),
-                            new_abuse_report_path
-                          ))
-      end
-      redirect_to current_user
-    end
+    return unless current_user.is_a?(User) && (current_user.suspended? || current_user.banned?)
+
+    flash[:error] = if current_user.suspended?
+                      suspension_notice(current_user)
+                    else
+                      ban_notice
+                    end
+    redirect_to current_user
   end
 
   # Prevents temporarily suspended users from deleting content
   def check_user_not_suspended
     return unless current_user.is_a?(User) && current_user.suspended?
 
-    suspension_end = effective_suspension_end_date(current_user)
-    flash[:error] = t("users.status.suspension_notice_html",
-                      suspended_until: suspension_end,
-                      contact_abuse_link: view_context.link_to(
-                        t("users.contact_abuse"),
-                        new_abuse_report_path
-                      ))
-
+    flash[:error] = suspension_notice(current_user)
     redirect_to current_user
   end
 
