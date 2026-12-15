@@ -783,6 +783,7 @@ class StoryParser
                  Net::HTTP.new(uri.hostname, uri.port, proxy.hostname, proxy.port)
                else
                  raise "Importing without a properly configured HTTP proxy is UNSAFE. Never import without a proxy in production." unless allow_download_without_proxy
+
                  Net::HTTP.new(uri.hostname, uri.port)
                end
         http.use_ssl = true if uri.scheme == "https"
@@ -818,7 +819,7 @@ class StoryParser
   # It allows server-side request forgery (SSRF) which allows direct access to internal services like Elasticsearch.
   # Never allow importing without a proxy in production.
   def allow_download_without_proxy
-    %w(development test).include?(Rails.env)
+    %w[development test].include?(Rails.env)
   end
 
   def get_source_if_known(known_sources, location)

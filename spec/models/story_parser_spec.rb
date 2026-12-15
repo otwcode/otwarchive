@@ -190,7 +190,8 @@ describe StoryParser do
         end
 
         it "raises an error" do
-          expect { @sp.send(:download_text, "http://example.org/foo") }.to raise_error(RuntimeError, "Importing without a properly configured HTTP proxy is UNSAFE. Never import without a proxy in production.")
+          expect { @sp.send(:download_text, "http://example.org/foo") }
+            .to raise_error(RuntimeError, "Importing without a properly configured HTTP proxy is UNSAFE. Never import without a proxy in production.")
         end
       end
     end
