@@ -525,7 +525,7 @@ public
 
   # Does the current user own a specific object?
   def current_user_owns?(item)
-    !item.nil? && current_user.is_a?(User) && (item.is_a?(User) ? current_user == item : current_user.is_author_of?(item))
+  	!item.nil? && current_user.is_a?(User) && (item.is_a?(User) ? current_user == item : current_user.is_author_of?(item))
   end
 
   # Make sure a specific object belongs to the current user and that they have permission

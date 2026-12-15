@@ -1,4 +1,5 @@
 class Users::SessionsController < Devise::SessionsController
+
   layout "session"
   before_action :admin_logout_required
 
