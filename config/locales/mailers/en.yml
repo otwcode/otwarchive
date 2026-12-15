@@ -691,26 +691,24 @@ en:
       subject: "[%{app_name}] Support - %{summary}"
     invitation:
       about:
-        html: The Archive of Our Own (AO3) is a free, noncommercial archive built by and for fans. Our servers are owned by our parent nonprofit, the %{otw_link}, which works to protect fan rights and preserve fanworks. We welcome all kinds of fanworks, including fanfiction, fanart, fanvids, and podfic from any fandom.
-        otw_link_text: Organization for Transformative Works
-        text: The Archive of Our Own (AO3) is a free, noncommercial archive built by and for fans. Our servers are owned by our parent nonprofit, the Organization for Transformative Works (%{otw_url}), which works to protect fan rights and preserve fanworks. We welcome all kinds of fanworks, including fanfiction, fanart, fanvids, and podfic from any fandom.
+        html: The %{app_full_name} (%{app_name}) is a free, noncommercial archive built by and for fans. Our servers are owned by our parent nonprofit, the %{organization_for_transformative_works_link}, which works to protect fan rights and preserve fanworks. We welcome all kinds of fanworks, including fanfiction, fanart, fanvids, and podfic from any fandom.
+        organization_for_transformative_works: Organization for Transformative Works
+        text: The %{app_full_name} (%{app_name}) is a free, noncommercial archive built by and for fans. Our servers are owned by our parent nonprofit, the Organization for Transformative Works (%{organization_for_transformative_works_url}), which works to protect fan rights and preserve fanworks. We welcome all kinds of fanworks, including fanfiction, fanart, fanvids, and podfic from any fandom.
       activation_support:
-        html: After you sign up, you'll receive an account activation email. If you do not receive this email after 48 hours, please %{support_link}.
-        support_link_text: contact Support
-        text: After you sign up, you'll receive an account activation email. If you do not receive this email after 48 hours, please %{support_url}.
+        contact_support: contact Support
+        html: After you sign up, you'll receive an account activation email. If you do not receive this email after 48 hours, please %{contact_support_link}.
+        text: 'After you sign up, you''ll receive an account activation email. If you do not receive this email after 48 hours, please contact Support: %{contact_support_url}.'
       been_invited: You've been invited to join the Archive of Our Own!
-      faq:
-        faq_link_text: our FAQ
-        html: For more information, please check %{faq_link}.
-        text: For more information, please check %{faq_url}.
       features: With an account, you can post fanworks, use bookmarks to keep track of works you enjoyed, receive subscription emails when your favorite creators or works update, customize the way the site looks for you, and more!
-      has_invited:
-        html: "%{user_name} has invited you to join the Archive of Our Own!"
-        text: "%{user_name} has invited you to join the Archive of Our Own!"
+      has_invited_html: "%{username} has invited you to join the Archive of Our Own!"
       join:
-        html: If you'd like to join us, please %{invitation_link}.
-        invitation_link_text: follow this link to sign up
-        text: If you'd like to join us, please follow this link to sign up %{invitation_url}.
+        html: If you'd like to join us, please %{sign_up_link}.
+        sign_up: follow this link to sign up
+        text: 'If you''d like to join us, please follow this link to sign up: %{sign_up_url}.'
+      more_info:
+        faq: our FAQ
+        html: For more information, please check %{faq_link}.
+        text: 'For more information, please check our FAQ: %{faq_url}.'
       subject: "[%{app_name}] Invitation"
     invitation_to_claim:
       access:

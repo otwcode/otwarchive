@@ -153,14 +153,14 @@ class UserMailerPreview < ApplicationMailerPreview
     UserMailer.invitation_to_claim(invitation.id, archivist.login)
   end
 
-  # URL: /rails/mailers/user_mailer/invitation
+  # URL: /rails/mailers/user_mailer/invitation_by_other_user
   def invitation_by_other_user
-    inviting_user = create(:user)
+    inviting_user = create(:user, :for_mailer_preview)
     invitation = create(:invitation, creator: inviting_user)
     UserMailer.invitation(invitation.id)
   end
 
-  # URL: /rails/mailers/user_mailer/invitation
+  # URL: /rails/mailers/user_mailer/invitation_by_queue
   def invitation_by_queue
     invitation = create(:invitation)
     UserMailer.invitation(invitation.id)

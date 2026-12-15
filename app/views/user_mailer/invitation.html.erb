@@ -1,29 +1,29 @@
 <% content_for :message do %>
   <p>
-    <% if !@user_name.blank? %>
-      <%= t(".has_invited.html", user_name: style_bold(@user_name)) %>
+    <% if !@username.blank? %>
+      <%= t(".has_invited_html", username: style_bold(@username)) %>
     <% else %>
-      <%= t ".been_invited" %>
+      <%= t(".been_invited") %>
     <% end %>
   </p>
 
   <p>
-    <%= t(".about.html", otw_link: style_link(t(".about.otw_link_text"), "https://www.transformativeworks.org")) %>
+    <%= t(".about.html", app_full_name: ArchiveConfig.APP_NAME, app_name: ArchiveConfig.APP_SHORT_NAME, organization_for_transformative_works_link: style_link(t(".about.organization_for_transformative_works"), "https://www.transformativeworks.org")) %>
   </p>
 
   <p>
-    <%= t ".features" %>
+    <%= t(".features") %>
   </p>
 
   <p>
-    <%= t(".join.html", invitation_link: style_link(t(".join.invitation_link_text"), signup_url(invitation_token: @invitation.token))) %>
+    <%= t(".join.html", sign_up_link: style_link(t(".join.sign_up"), signup_url(invitation_token: @invitation.token))) %>
   </p>
 
   <p>
-    <%= t(".activation_support.html", support_link: style_link(t(".activation_support.support_link_text"), new_feedback_report_url)) %>
+    <%= t(".activation_support.html", contact_support_link: style_link(t(".activation_support.contact_support"), new_feedback_report_url)) %>
   </p>
 
   <p>
-    <%= t(".faq.html", faq_link: style_link(t(".faq.faq_link_text"), archive_faqs_url)) %>
+    <%= t(".more_info.html", faq_link: style_link(t(".more_info.faq"), archive_faqs_url)) %>
   </p>
 <% end %>
