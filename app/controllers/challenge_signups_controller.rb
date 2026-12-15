@@ -94,7 +94,7 @@ class ChallengeSignupsController < ApplicationController
       end
     else
       @collection = Collection.find_by!(name: params[:collection_id])
-      load_challenge if @collection
+      load_challenge
       return false unless @challenge
     end
 
