@@ -176,6 +176,25 @@ describe StoryParser do
 
       expect(@sp.send(:download_text, input_url)).to eq("the response of the redirect target")
     end
+
+    context "with no HTTP proxy configured" do
+      context "in tests" do
+        it "downloads as usual" do
+          expect(@sp.send(:download_text, "http://example.org/foo")).to eq("the response of the redirect target")
+        end
+      end
+
+      context "in (simulated) production" do
+        before do
+          allow(@sp).to receive(:allow_download_without_proxy).and_return(false)
+        end
+
+        it "raises an error" do
+          expect { @sp.send(:download_text, "http://example.org/foo") }
+            .to raise_error(RuntimeError, "Importing without a properly configured HTTP proxy is UNSAFE. Never import without a proxy in production.")
+        end
+      end
+    end
   end
 
   describe "#parse_common" do
