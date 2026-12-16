@@ -10,6 +10,7 @@ Scenario: Posting a top level comment on a one-chapter work
     And I post a comment "blaaaaaa"
   Then I should see "Blabla"
     And I should see "blaaaaaa"
+    And I should not see "Chapter 1" within "div#chapters"
 
 Scenario: Posting top level comment on middle chapter of chaptered work, with default preferences
   Given the chaptered work setup
@@ -49,8 +50,7 @@ Scenario: Posting top level comment on a chaptered work, with view full work in 
     And I post a comment "Woohoo"
   Then I should see "Woohoo"
     And I should see "Chapter 2" within "div#chapters"
-    # Once you've commented, it defaults back to your preference
-    And I should see "Chapter 1" within "div#chapters"
+    And I should not see "Chapter 1" within "div#chapters"
 
 # REPLY COMMENTS
 
@@ -61,6 +61,7 @@ Scenario: Posting a reply comment to a comment on a one-chapter work
     And I follow "Comments"
   When I reply to a comment with "Supercalifragelistic"
   Then I should see "Supercalifragelistic"
+    And I should not see "Chapter 1" within "div#chapters"
 
 Scenario: Posting a reply comment to a comment on the first chapter, with default preferences
   Given the chaptered work with comments setup
@@ -70,6 +71,8 @@ Scenario: Posting a reply comment to a comment on the first chapter, with defaul
     And I follow "Comments"
   When I reply to a comment with "Supercalifragelistic"
   Then I should see "Supercalifragelistic"
+    And I should see "Chapter 1" within "div#chapters"
+    And I should not see "Chapter 2" within "div#chapters"
 
 Scenario: Posting a reply comment to a comment on a middle chapter, with default preferences
   Given the chaptered work with comments setup
@@ -115,5 +118,4 @@ Scenario: Posting top level comment on a middle chapter, while in temporary view
   When I reply to a comment with "Supercalifragelistic"
   Then I should see "Supercalifragelistic"
     And I should see "Chapter 2" within "div#chapters"
-    # Once you've commented, it defaults back to your preference
-    And I should see "Chapter 1" within "div#chapters"
+    And I should not see "Chapter 1" within "div#chapters"
