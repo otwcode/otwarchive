@@ -520,7 +520,7 @@ describe CommentsController do
             post :create, params: { work_id: work.id, comment: comment_attributes }
             comment = Comment.last
             expect(flash[:error]).to be_nil
-            expect(response).to redirect_to(chapter_path(comment.commentable, show_comments: true, view_full_work: false, anchor: "comment_#{comment.id}"))
+            expect(response).to redirect_to(work_path(work, show_comments: true, anchor: "comment_#{comment.id}"))
           end
         end
       end
@@ -638,7 +638,7 @@ describe CommentsController do
           fake_login_known_user(user)
           post :create, params: { work_id: work.id, comment: comment_attributes }
           comment = assigns[:comment]
-          it_redirects_to_with_comment_notice(chapter_path(comment.commentable, show_comments: true, view_full_work: false, anchor: "comment_#{comment.id}"), "Comment created!")
+          it_redirects_to_with_comment_notice(work_path(work, show_comments: true, anchor: "comment_#{comment.id}"), "Comment created!")
           expect(comment.user_agent.length).to eq(500)
         end
       end
@@ -656,7 +656,7 @@ describe CommentsController do
           fake_login_known_user(user)
           post :create, params: { work_id: work.id, comment: comment_attributes }
           comment = assigns[:comment]
-          it_redirects_to_with_comment_notice(chapter_path(comment.commentable, show_comments: true, view_full_work: false, anchor: "comment_#{comment.id}"), "Comment created!")
+          it_redirects_to_with_comment_notice(work_path(work, show_comments: true, anchor: "comment_#{comment.id}"), "Comment created!")
           expect(comment.user_agent).to be_nil
         end
       end
@@ -705,7 +705,7 @@ describe CommentsController do
         allow_any_instance_of(Comment).to receive(:destroy_or_mark_deleted).and_return(false)
         delete :destroy, params: { id: unreviewed_comment.id }
         expect(unreviewed_comment.reload).to be_present
-        expect(response).to redirect_to(chapter_path(unreviewed_comment.commentable, show_comments: true, anchor: "comment_#{unreviewed_comment.id}"))
+        expect(response).to redirect_to(work_path(unreviewed_comment.commentable.work, show_comments: true, anchor: "comment_#{unreviewed_comment.id}"))
         expect(flash[:comment_error]).to eq "We couldn't delete that comment."
       end
     end
