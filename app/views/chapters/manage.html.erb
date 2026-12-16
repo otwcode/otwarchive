@@ -34,7 +34,7 @@
                                         data: { confirm: ts("Are you sure?") },
                                         method: :delete %>
             </li>
-            <% if @work.pseuds.size > 1 && chapter.pseuds.size > 1 && current_user.is_author_of?(chapter) %>
+            <% if current_user.is_author_of?(chapter) && (chapter.pseuds - current_user.pseuds).any? %>
               <li>
                 <%= link_to ts("Remove Me As Chapter Co-Creator"),
                       remove_user_creatorship_chapter_path(chapter),
