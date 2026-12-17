@@ -7,7 +7,7 @@ gem 'test-unit', '~> 3.2'
 gem 'bundler'
 
 gem "rails", "~> 8.1.0"
-gem "rails-i18n", "~> 8.0", git: "https://github.com/svenfuchs/rails-i18n", ref: "54c1c7c2fdcc311427ec6f1dadd298a60db1ddef"
+gem "rails-i18n", "~> 8.1"
 gem "rack", "~> 2.2"
 gem "sprockets", "< 4"
 
