@@ -1,13 +1,17 @@
 <% content_for :message do %>
   <p>
-    <%= t(".work_listed.html",
-          work_link: style_creation_link(@related_work.parent.title, @related_parent_link),
-          related_work_link: style_creation_link(@related_work.work.title, @related_child_link),
-          work_creators: if @related_work.work.anonymous?
-                           t(".anonymous")
-                         else
-                           to_sentence(@related_work.work.pseuds.map { |p| style_pseud_link(p) })
-                         end) %>
+    <% work_link = style_creation_link(@related_work.parent.title, @related_parent_link) %>
+    <% related_work_link = style_creation_link(@related_work.work.title, @related_child_link) %>
+    <% if @related_work.work.anonymous? %>
+      <%= t(".work_listed.anon.html",
+            work_link: work_link,
+            related_work_link: related_work_link) %>
+    <% else %>
+      <%= t(".work_listed.named.html",
+            work_link: work_link,
+            related_work_link: related_work_link,
+            work_creators: to_sentence(@related_work.work.pseuds.map { |p| style_pseud_link(p) })) %>
+    <% end %>
   </p>
 
   <p>
