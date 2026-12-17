@@ -631,8 +631,10 @@ class Work < ApplicationRecord
       end
     end
 
-    if (self.new_record? || chapter.posted_changed?) && chapter.published_at == Date.current
-      self.set_revised_at(Time.current) # a new chapter is being posted, so most recent update is now
+    if chapter.posted? && (chapter.new_record? || chapter.posted_changed?)
+      self.set_revised_at(chapter.published_at || Date.current)
+    elsif chapter.posted?
+      self.set_revised_at(Time.current)
     else
       # Calculate the most recent chapter publication date:
       max_date = self.chapters.where('id != ? AND posted = 1', chapter.id).maximum('published_at')

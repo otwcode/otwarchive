@@ -238,6 +238,7 @@ Feature: Edit chapters
       And I select "1990" from "work_chapter_attributes_published_at_1i"
       And I press "Update"
     Then I should see "Published:1990-01-01"
+    When it is currently 1 day from now
     When I follow "Add Chapter"
       And I fill in "content" with "this is my second chapter"
       And I set the publication date to today
@@ -280,6 +281,7 @@ Feature: Edit chapters
       And I go to the works page
     Then "A Whole New Work" should appear before "First work"
     When I view the work "First work"
+      And it is currently 1 second from now
     When I follow "Add Chapter"
       And I fill in "content" with "this is my third chapter"
       And I set the publication date to today
