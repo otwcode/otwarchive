@@ -83,11 +83,10 @@ describe CollectionItem, :ready do
       end
 
       let(:maintainer) { create(:user) }
-      let(:collection) { create(:collection, owner: maintainer.default_pseud) }
+      let!(:work) { create(:work) }
+      let!(:collection) { create(:collection, owner: maintainer.default_pseud) }
 
       before do
-        work
-        collection
         User.current_user = maintainer
       end
 
@@ -102,8 +101,7 @@ describe CollectionItem, :ready do
 
         it "still saves the invitation" do
           item = build(:collection_item, item: work, collection: collection)
-          item.save!
-          expect(item).to be_persisted
+          expect(item.save).to be_truthy
         end
       end
     end
