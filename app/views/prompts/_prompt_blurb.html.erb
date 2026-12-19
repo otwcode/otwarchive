@@ -1,4 +1,4 @@
-<% # expects "prompt", if index is passed will use that in title if none exists, if suppress_claims is true will ignore %>
+<%# expects "prompt", if index is passed will use that in title if none exists, if suppress_claims is true will ignore %>
 <li class="<% if is_author_of?(prompt) %>own <% end %> blurb group" role="article">
   <div class="header module">
     <h4 class="heading">
@@ -25,7 +25,7 @@
 
     <% tag_groups = prompt.tag_groups %>
 
-    <% # eventually we should let mod specify topmost tag type to display -- ie chars and rels for single-fandom meme, freeforms for single-relationship meme  %>
+    <%# eventually we should let mod specify topmost tag type to display -- ie chars and rels for single-fandom meme, freeforms for single-relationship meme  %>
     <h5 class="fandoms heading">
       <span class="landmark"><%= t(".body.fandom") %>:</span>
       <%= tag_groups['Fandom'].collect{|tag| link_to_tag_works(tag) }.join(', ').html_safe if tag_groups['Fandom'] %>
@@ -71,7 +71,7 @@
   <%= render "prompts/prompt_controls", challenge_signup: prompt.challenge_signup, prompt: prompt %>
 
   <% unless (suppress_claims ||= false) %>
-    <% # if prompt has been claimed list by whom %>
+    <%# if prompt has been claimed list by whom %>
     <% unless prompt.unfulfilled_claims.empty? %>
       <div class="claims listbox group">
         <h5 class="heading"><%= t(".footer.claimed_by") %></h5>
@@ -85,7 +85,7 @@
       </div>
     <% end %>
 
-    <% # if prompt has been fulfilled list works %>
+    <%# if prompt has been fulfilled list works %>
     <% unless prompt.unfulfilled? || (guest? && prompt.fulfilled_claims_visible_to_all.empty?) %>
       <div class="work listbox group">
         <h5 class="heading"><%= t(".footer.fulfilled_by") %></h5>
