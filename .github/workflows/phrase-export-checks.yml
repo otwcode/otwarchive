@@ -6,19 +6,21 @@ on:
       - main
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   en-keys-to-remove:
     if: github.head_ref == 'phrase-translations'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     name: Check for outdated English keys in Phrase
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.349.0
         with:
           bundler-cache: true
 
@@ -30,24 +32,24 @@ jobs:
 
       - name: Upload list of English keys that should be removed from Phrase
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: en-keys-to-remove
           path: en-keys-to-remove.txt
 
   unused-keys:
     if: github.head_ref == 'phrase-translations'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: en-keys-to-remove
     name: Check unused keys for all locales
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.349.0
         with:
           bundler-cache: true
 
@@ -56,23 +58,23 @@ jobs:
 
       - name: Upload list of unused locale keys
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: unused-keys
           path: unused-keys.txt
 
   inconsistent-interpolations:
     if: github.head_ref == 'phrase-translations'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     name: Check consistent interpolations for all locales
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Ruby and run bundle install
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@v1.349.0
         with:
           bundler-cache: true
 
@@ -81,7 +83,7 @@ jobs:
         continue-on-error: true
 
       - name: Upload yaml of inconsistent interpolations
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: inconsistent-interpolations
           path: inconsistent-interpolations.yml

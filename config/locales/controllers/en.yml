@@ -33,6 +33,9 @@ en:
         banner_on: Setting banner back on for all users. This may take some time.
         minor_edit: Updating banner for users who have not already dismissed it. This may take some time.
         success: Banner successfully updated.
+    passwords:
+      create:
+        invalid_email: You must enter your email address.
     sessions:
       invalid_totp: Incorrect two-step verification code. If you no longer have access to your authenticator app, you can enter one of your backup codes instead.
     support_notices:
@@ -188,7 +191,12 @@ en:
       page_title: "%{collection_title} - Profile"
   collections:
     index:
-      subcollections_page_title: "%{collection_title} - Subcollections"
+      page_title:
+        general: Collections
+        subcollection: "%{collection_title} - Subcollections"
+        tag: "%{tag_name} - Collections"
+        user: "%{username} - Collections"
+    invalid_challenge_type_html: "%{challenge_type} is not a valid challenge type."
   comments:
     check_blocked:
       parent: Sorry, you have been blocked by one or more of this work's creators.
@@ -468,6 +476,7 @@ en:
       page_title: "%{username} - Drafts"
     edit_tags:
       page_title: Edit Work Tags
+    importing_disabled: Sorry, importing is currently disabled.
     moderated_collections_message_html:
       one: You have submitted your work to the moderated collection '%{collections}'. It will not become a part of the collection until it has been approved by a moderator.
       other: You have submitted your work to moderated collections (%{collections}). It will not become a part of those collections until it has been approved by a moderator.
