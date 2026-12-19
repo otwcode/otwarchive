@@ -746,15 +746,28 @@ class CommentsController < ApplicationController
                   page: options[:page],
                   anchor: options[:anchor])
     else
-      is_on_chapter = request.referer&.match(/chapters/).present?
-      commentable = commentable.work if commentable.is_a?(Chapter) && !is_on_chapter
-      redirect_to polymorphic_path(commentable,
-                                   options.slice(:show_comments,
-                                                 :add_comment_reply_id,
-                                                 :delete_comment_id,
-                                                 :view_full_work,
-                                                 :anchor,
-                                                 :page))
+      options_slice = options.slice(:show_comments,
+                                    :add_comment_reply_id,
+                                    :delete_comment_id,
+                                    :view_full_work,
+                                    :anchor,
+                                    :page)
+      if commentable.is_a?(Chapter)
+        # Any comment on a work registers the commentable as a Chapter, so we manually decide whether to provide work or chapter view
+        # If the URL contains /chapters/, we know we want the chapter view
+        # Otherwise, if the URL contains /comments/, we're currently looking at a full-page comment thread,
+        # so we need to use subtler context clues (options + user preference + if it's a oneshot) to determine if we want chapter view
+        is_on_chapter = request.referer&.match(/chapters/).present?
+        is_on_comment = request.referer&.match(/comments/).present?
+        is_full_work = options[:view_full_work] || current_user.try(:preference).try(:view_full_works) || !commentable.work.chaptered?
+
+        # If chapter view, we use work_chapter_path, since polymorphic_path will redirect to /chapters/id (without the work id)
+        redirect_to work_chapter_path(commentable.work, commentable, options_slice) and return if is_on_chapter || (is_on_comment && !is_full_work)
+
+        # Otherwise we want to redirect to /works/id, so we change the commentable to be the Work
+        commentable = commentable.work
+      end
+      redirect_to polymorphic_path(commentable, options_slice)
     end
   end
 
