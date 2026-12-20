@@ -4,7 +4,6 @@ describe PurgeUnconfirmedUsersJob do
   let(:admin_setting) { AdminSetting.first || AdminSetting.create! }
 
   before do
-    # value is in weeks.
     admin_setting.update_attribute(:days_to_purge_unactivated, 14)
   end
 

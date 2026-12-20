@@ -130,6 +130,7 @@ purge_unconfirmed_users:
   args:
     job_class: PurgeUnconfirmedUsersJob
     queue_name: utilities
+    arguments: []
   description: >-
     Deletes all users that have not confirmed their email address
-    to activated their account within the configured timeframe.
+    to activate their account within the configured timeframe.
