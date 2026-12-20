@@ -90,7 +90,7 @@ class ChallengeSignupsController < ApplicationController
     return if @collection.challenge_type == "GiftExchange" && @challenge.requests_summary_visible?
 
     # prompt meme: can view if not all prompts on the signup are anonymous
-    return if @collection.challenge_type == "PromptMeme" && @challenge_signup.requests.where(anonymous: false).exists?
+    return if @collection.challenge_type == "PromptMeme" && @challenge_signup.requests.exists?(anonymous: false)
 
     # the method still hasn't returned, so the signup must not be visible
     flash[:error] = t("challenge_signups.error.access_denied_signup")
