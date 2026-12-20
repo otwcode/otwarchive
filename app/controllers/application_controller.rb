@@ -480,7 +480,7 @@ public
       if current_user.suspended?
         suspension_end = current_user.suspended_until
 
-        # Unban threshold is 6:51pm, 12 hours after the unsuspend_users rake task located in schedule.rb is run at 6:51am
+        # Unban threshold is 6:51pm, 12 hours after the UnsuspendUsersJob is scheduled to run in resque_schedule.yml
         unban_theshold = DateTime.new(suspension_end.year, suspension_end.month, suspension_end.day, 18, 51, 0, "+00:00") 
 
         # If the stated suspension end date is after the unban threshold we need to advance a day 
@@ -501,7 +501,7 @@ public
 
     suspension_end = current_user.suspended_until
 
-    # Unban threshold is 6:51pm, 12 hours after the unsuspend_users rake task located in schedule.rb is run at 6:51am
+    # Unban threshold is 6:51pm, 12 hours after the UnsuspendUsersJob is scheduled to run in resque_schedule.yml
     unban_theshold = DateTime.new(suspension_end.year, suspension_end.month, suspension_end.day, 18, 51, 0, "+00:00") 
 
     # If the stated suspension end date is after the unban threshold we need to advance a day 
