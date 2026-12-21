@@ -1,17 +1,17 @@
 <% content_for :message do %>
-<% if !@user_name.blank? %>
-<%= t ".has_invited", user_name: @user_name %>
+<% if !@username.blank? %>
+<%= t(".has_invited_html", username: @username) %>
 <% else %>
-<%= t ".been_invited" %>
+<%= t(".been_invited") %>
 <% end %>
 
-<%= t ".text.about", otw_url: "https://www.transformativeworks.org" %>
+<%= t(".about.text", app_full_name: ArchiveConfig.APP_NAME, app_name: ArchiveConfig.APP_SHORT_NAME, organization_for_transformative_works_url: "https://www.transformativeworks.org") %>
 
-<%= t ".features" %>
+<%= t(".features") %>
 
-<%= t ".text.join", invitation_url: signup_url(invitation_token: @invitation.token) %>
+<%= t(".join.text", sign_up_url: signup_url(invitation_token: @invitation.token)) %>
 
-<%= t ".text.activation_support", support_url: new_feedback_report_url %>
+<%= t(".activation_support.text", contact_support_url: new_feedback_report_url) %>
 
-<%= t ".text.faq", faq_url: archive_faqs_url %>
+<%= t(".more_info.text", faq_url: archive_faqs_url) %>
 <% end %>
