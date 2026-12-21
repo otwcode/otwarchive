@@ -34,11 +34,6 @@ every 1.days, at: '6:31 am' do
   rake "admin:purge_unvalidated_users"
 end
 
-# Unsuspend selected users
-every 1.day, at: '6:51 am'  do
-  rake "admin:unsuspend_users"
-end
-
 # Delete unused tags
 every 1.day, at: '7:10 am' do
   rake "Tag:delete_unused"
