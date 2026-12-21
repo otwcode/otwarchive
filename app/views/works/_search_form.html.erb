@@ -82,7 +82,7 @@
       </dd>
       <dt>
         <%= f.label :language_id, ts("Language") %>
-        <%= link_to_help "work-search-language-help" %>
+        <%= link_to_help_modal(help_work_search_language_path, t(".work_search_language_help_title")) %>
       </dt>
       <dd>
         <%= f.select(:language_id, language_options_for_select(@languages, "short"), include_blank: true) %>
@@ -91,7 +91,7 @@
   </fieldset>
 
   <fieldset>
-    <legend><%= ts("Work Tags") %> <%= link_to_help "work-search-tags-help" %></legend>
+    <legend><%= ts("Work Tags") %> <%= link_to_help_modal(help_work_search_tags_path, t(".work_search_tags_help_title")) %></legend>
     <h3 class="landmark heading"><%= ts("Work Tags") %></h3>
     <dl>
       <dt>
