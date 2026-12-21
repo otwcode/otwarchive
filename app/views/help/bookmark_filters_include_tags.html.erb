@@ -2,7 +2,7 @@
 
 <p><%= t(".popular_tags") %></p>
 
-<p><%= t(".autocomplete_html") %></p>
+<p><%= t(".autocomplete.html", canonical_italic: tag.em(t(".autocomplete.canonical"))) %></p>
 
 <p><%= t(".exact_tags") %></p>
 
@@ -13,6 +13,9 @@
    ) %>
 <p><%= t(".example.html",
          category_bookmarks_link: link_to(t(".example.category_bookmarks"), tag_bookmarks_path("F*s*F")),
+         teen_and_up_audiences_sample: tag.samp(t(".example.teen_and_up_audiences")),
+         romance_sample: tag.samp(t(".example.romance")),
+         drama_sample: tag.samp(t(".example.drama")),
          filtered_bookmarks_link: link_to(t(".example.filtered_bookmarks"), filtered_bookmarks_path)) %></p>
 
 <p><%= t(".either_tag") %></p>
