@@ -69,6 +69,18 @@ Feature: Muting
       | improving's profile page                                       |
       | the dashboard page for user "improving" with pseud "improving" |
 
+  Scenario: Blurbs on the muted users page do not include anonymous or unrevealed works
+    Given the anonymous collection "anonymous_collection"
+      And the hidden collection "unrevealed_collection"
+      And I am logged in as "pest"
+      And I post the work "Visible Work"
+      And I post the work "Anon Work" to the collection "anonymous_collection"
+      And I post the work "Hidden Work" to the collection "unrevealed_collection"
+      And the user "muter" has muted the user "pest"
+    When I am logged in as "muter"
+      And I go to the muted users page for "muter"
+    Then I should see "1 work"
+
   Scenario: The muted users page is paginated
     Given there are 2 muted users per page
       And the user "muter" has muted the user "pest1"
