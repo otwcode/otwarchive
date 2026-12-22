@@ -14,7 +14,7 @@
       <h5 class="heading"><%= creations %></h5>
     <% end %>
     <div class="icon">
-      <%= icon_display %>
+      <%= icon_display(author.user, author) %>
     </div>
   </div>
   <% unless author.description.blank? %>

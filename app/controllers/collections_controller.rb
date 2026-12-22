@@ -1,26 +1,18 @@
 class CollectionsController < ApplicationController
+  before_action :load_collection_owner, only: [:index]
   before_action :users_only, only: [:new, :create]
   before_action :load_collection_from_id, only: [:show, :edit, :update, :destroy, :confirm_delete]
   before_action :collection_owners_or_privileged_admins_only, only: [:edit]
   before_action :collection_owners_only, only: [:update, :destroy, :confirm_delete]
   before_action :check_user_status, only: [:new, :create, :edit, :update, :destroy]
-  before_action :validate_challenge_type
+  before_action :validate_challenge_type, only: [:create, :update]
   before_action :check_parent_visible, only: [:index]
   cache_sweeper :collection_sweeper
-
-  # Lazy fix to prevent passing unsafe values to eval via challenge_type
-  # In both CollectionsController#create and CollectionsController#update there are a vulnerable usages of eval
-  # For now just make sure the values passed to it are safe
-  def validate_challenge_type
-    if params[:challenge_type] and not ["", "GiftExchange", "PromptMeme"].include?(params[:challenge_type])
-      return render status: :bad_request, text: "invalid challenge_type"
-    end
-  end
 
   def load_collection_from_id
     @collection = Collection.find_by(name: params[:id])
     unless @collection
-        raise ActiveRecord::RecordNotFound, "Couldn't find collection named '#{params[:id]}'"
+      raise ActiveRecord::RecordNotFound, "Couldn't find collection named '#{params[:id]}'"
     end
   end
 
@@ -31,32 +23,47 @@ class CollectionsController < ApplicationController
   end
 
   def index
+    base_options = {
+      page: params[:page] || 1
+    }
     options = params[:collection_search].present? ? collection_filter_params : {}
-    if params[:work_id]
-      @work = Work.find(params[:work_id])
-      @collections = @work.approved_collections
-        .by_title
-        .for_blurb
-        .paginate(page: params[:page])
-    elsif params[:collection_id]
-      @collection = Collection.find_by!(name: params[:collection_id])
-      @search = CollectionSearchForm.new({ parent_id: @collection.id, sort_column: "title.keyword" }.merge(page: params[:page]))
-      @collections = @search.search_results.scope(:for_search)
-      flash_search_warnings(@collections)
-      @page_subtitle = t(".subcollections_page_title", collection_title: @collection.title)
-    elsif params[:user_id]
-      @sort_and_filter = true
-      @user = User.find_by!(login: params[:user_id])
-      @search = CollectionSearchForm.new(options.merge({ maintainer_id: @user.id }.merge(page: params[:page])))
-      @collections = @search.search_results.scope(:for_search)
-      flash_search_warnings(@collections)
-      @page_subtitle = ts("%{username} - Collections", username: @user.login)
+    options.merge!(base_options)
+
+    @page_subtitle = case @owner
+                     when Collection
+                       t(".page_title.subcollection", collection_title: @collection.title)
+                     when User
+                       t(".page_title.user", username: @user.login)
+                     when Tag
+                       t(".page_title.tag", tag_name: @tag.name)
+                     else
+                       t(".page_title.general")
+                     end
+
+    if @owner.present?
+      if @work.present?
+        @sort_and_filter = false
+        @collections = @work.approved_collections
+          .by_title
+          .for_blurb
+          .page(params[:page])
+      elsif @collection.present?
+        @sort_and_filter = false
+        @search = CollectionSearchForm.new({ parent_id: @collection.id, sort_column: "title.keyword" }.merge(base_options))
+        @collections = @search.search_results.scope(:for_search)
+      elsif @user.present? || @tag.present?
+        @sort_and_filter = true
+        add_owner options
+        @search = CollectionSearchForm.new(options)
+        @collections = @search.search_results.scope(:for_search)
+      end
     else
       @sort_and_filter = true
-      @search = CollectionSearchForm.new(options.merge(page: params[:page]))
+      @search = CollectionSearchForm.new(options)
       @collections = @search.search_results.scope(:for_search)
-      flash_search_warnings(@collections)
     end
+
+    flash_search_warnings(@collections) if @work.blank?
   end
 
   # display challenges that are currently taking signups
@@ -194,7 +201,31 @@ class CollectionsController < ApplicationController
     redirect_to(collections_path)
   end
 
+  protected
+
+  def load_collection_owner
+    load_owner("collection")
+  end
+
+  def add_owner(options)
+    case @owner
+    when Tag
+      options[:filter_ids] ||= []
+      options[:filter_ids] << @owner.id
+    when User
+      options[:maintainer_id] = @owner.id
+    end
+  end
+
   private
+
+  def validate_challenge_type
+    challenge_type = params[:challenge_type]
+    return if challenge_type.nil? || Collection::CHALLENGE_TYPE_OPTIONS.any? { |_, value| value == challenge_type }
+
+    flash[:error] = t("collections.invalid_challenge_type_html", challenge_type: challenge_type)
+    redirect_to @collection ? edit_collection_path(@collection) : new_collection_path
+  end
 
   def collection_filter_params
     params.require(:collection_search).permit(
