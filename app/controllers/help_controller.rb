@@ -1,5 +1,7 @@
 class HelpController < ApplicationController
   HELP_ACTIONS = %i[
+    bookmarks_search_date_updated
+    bookmarks_search_type
     chapters_title
     collectibles_add_to_collection
     csv_download

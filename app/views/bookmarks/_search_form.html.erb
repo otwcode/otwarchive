@@ -20,7 +20,7 @@
       </dd>
       <dt>
         <%= f.label :bookmarkable_type, ts("Type") %>
-        <%= link_to_help "bookmark-search-type-help" %>
+        <%= link_to_help_modal(help_bookmarks_search_type_path, t(".bookmarks_search_type_help_title")) %>
       </dt>
       <dd>
         <%= f.select :bookmarkable_type,
@@ -41,7 +41,7 @@
       </dd>
       <dt>
         <%= f.label :bookmarkable_date, ts("Date updated") %>
-        <%= link_to_help "bookmark-search-date-updated-help" %>
+        <%= link_to_help_modal(help_bookmarks_search_date_updated_path, t(".bookmarks_search_date_updated_help_title")) %>
       </dt>
       <dd>
         <%= f.text_field :bookmarkable_date %>
