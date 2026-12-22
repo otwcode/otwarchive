@@ -631,6 +631,8 @@ class CommentsController < ApplicationController
   end
 
   def hide_comments
+    raise ActiveRecord::RecordNotFound if @commentable.nil?
+
     respond_to do |format|
       format.html do
         redirect_to_all_comments(@commentable)
