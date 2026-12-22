@@ -33,6 +33,9 @@ class HelpController < ApplicationController
     tags_search_results
     tags_search_text
     tags_warnings
+    work_search_language
+    work_search_results
+    work_search_tags
     works_assignment
     works_backdating
     works_languages
