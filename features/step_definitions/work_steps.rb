@@ -673,12 +673,12 @@ When /^I give the work "([^"]*)" to the user "([^"]*)"$/ do |work_title, recipie
 end
 
 When /^I add the beginning notes "([^"]*)"$/ do |notes|
-  check("at the beginning")
+  check("At the beginning")
   fill_in("work_notes", with: "#{notes}")
 end
 
 When /^I add the end notes "([^"]*)"$/ do |notes|
-  check("at the end")
+  check("At the end")
   fill_in("work_endnotes", with: "#{notes}")
 end
 
