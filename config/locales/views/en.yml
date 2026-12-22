@@ -1898,10 +1898,10 @@ en:
         header: 'Underage Sex:'
     work_search_language:
       description: Selecting a language from this drop-down will search for works in that language. Please note that this list contains all languages we are currently supporting, and not all of them will return results.
-      page_heading: "Work Search: Language"
+      page_heading: 'Work Search: Language'
     work_search_results:
       description: Very new works that fit the criteria will be at the top of the list. Otherwise the list is sorted by relevance. If there are many works, it might be better to edit your search terms rather than page through the results.
-      page_heading: "Work Search: Results"
+      page_heading: 'Work Search: Results'
     work_search_tags:
       and_search_html: The more search terms you enter or options you pick, the more your search results will be narrowed down. By default, all the search results are AND search results. This means that entering two fandoms will only find works tagged with both, not all works that are in one fandom %{or_italic} the other. Entering two characters will only find works that have both. Picking %{mm_sample} and %{fm_sample} will only include a work in the search results if it has both category tags, and so on.
       canonical_tag_faq: What is a 'canonical' tag?
@@ -1914,7 +1914,7 @@ en:
       nice_people_doing_things: Nice People Doing Things
       noncanonical_tags_html: If a tag doesn't appear in the autocomplete menu, it doesn't necessarily mean that the tag doesn't exist on the Archive; it just hasn't been marked as common by a tag wrangler. You can enter any word or phrase here. If your phrase doesn't match a common tag exactly, it will find all tags containing the words in your phrase. Entering %{people_doing_things_keyboard_input}, for example, will also find works tagged %{nice_people_doing_things_sample}, %{people_doing_shady_things_sample}, and %{people_doing_things_with_spoons_sample}. Depending on your search, results in this case will be somewhat unpredictable.
       or: or
-      page_heading: "Work Search: Tags"
+      page_heading: 'Work Search: Tags'
       people_doing_shady_things: People Doing Shady Things
       people_doing_things: People Doing Things
       people_doing_things_with_spoons: People Doing Things with Spoons
@@ -3763,6 +3763,7 @@ en:
       creator: Creator
       work_search_language_help_title: Work search language help
       work_search_tags_help_title: Work search tags help
+      work_tags: Work Tags
     search_results:
       work_search_results_help_title: Work search results help
     show:
