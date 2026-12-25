@@ -18,7 +18,7 @@
 
       <dt class="required">
         <%= collection_form.label :name, ts("Collection name" + "*") %>
-        <%= link_to_help "collection-name" %>
+        <%= link_to_help_modal(help_collections_name_path, t(".collections_name_help_title")) %>
       </dt>
       <dd>
         <%= collection_form.text_field :name, "aria-describedby" => "name-field-notes" %>
