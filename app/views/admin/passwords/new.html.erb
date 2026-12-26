@@ -7,8 +7,8 @@
 <%= form_for resource, url: admin_password_path, html: { method: :post, class: "reset password simple post" } do |f| %>
   <%= error_messages_for resource %>
   <p>
-    <%= label_tag :reset_login, t(".reset_login_html") %>
-    <%= f.text_field :login, id: :reset_login %>
+    <%= label_tag :reset_email, t(".reset_email") %>
+    <%= f.text_field :email, id: :reset_email %>
     <%= f.submit t(".submit") %>
   </p>
 <% end %>

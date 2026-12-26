@@ -5,14 +5,14 @@ describe StoryParser do
 
   # Temporarily make the methods we want to test public
   before(:all) do
-    class StoryParser
-      public :get_source_if_known, :check_for_previous_import, :parse_common, :parse_author
+    StoryParser.class_eval do
+      public :get_source_if_known, :check_for_previous_import, :parse_common, :parse_author, :convert_revised_at
     end
   end
 
   after(:all) do
-    class StoryParser
-      protected :get_source_if_known, :check_for_previous_import, :parse_common, :parse_author
+    StoryParser.class_eval do
+      protected :get_source_if_known, :check_for_previous_import, :parse_common, :parse_author, :convert_revised_at
     end
   end
 
@@ -176,6 +176,25 @@ describe StoryParser do
 
       expect(@sp.send(:download_text, input_url)).to eq("the response of the redirect target")
     end
+
+    context "with no HTTP proxy configured" do
+      context "in tests" do
+        it "downloads as usual" do
+          expect(@sp.send(:download_text, "http://example.org/foo")).to eq("the response of the redirect target")
+        end
+      end
+
+      context "in (simulated) production" do
+        before do
+          allow(@sp).to receive(:allow_download_without_proxy).and_return(false)
+        end
+
+        it "raises an error" do
+          expect { @sp.send(:download_text, "http://example.org/foo") }
+            .to raise_error(RuntimeError, "Importing without a properly configured HTTP proxy is UNSAFE. Never import without a proxy in production.")
+        end
+      end
+    end
   end
 
   describe "#parse_common" do
@@ -277,6 +296,24 @@ describe StoryParser do
       expect do
         @sp.parse_author("", "!!!!", "")
       end.to raise_exception(StoryParser::Error, "No author email specified")
+    end
+  end
+
+  describe "#convert_revised_at" do
+    it "converts an all-digit date to a Time" do
+      expect(@sp.convert_revised_at("300106").to_date).to eq(Date.new(1970, 1, 4))
+    end
+
+    it "converts a well-formed date to a Date" do
+      expect(@sp.convert_revised_at("2001-01-10 13:45")).to eq(Date.new(2001, 1, 10))
+    end
+
+    it "returns an empty string for a date in the future" do
+      expect(@sp.convert_revised_at("2100-01-01")).to eq("")
+    end
+
+    it "returns an empty string for an unparseable date" do
+      expect(@sp.convert_revised_at("not a date")).to eq("")
     end
   end
 

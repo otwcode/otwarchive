@@ -6,7 +6,8 @@ class DownloadsController < ApplicationController
   around_action :remove_downloads, only: :show
 
   def show
-    respond_to :html, :pdf, :mobi, :epub, :azw3
+    respond_to *ArchiveConfig.DOWNLOAD_FORMATS.map(&:to_sym)
+
     @download = Download.new(@work, mime_type: request.format)
     @download.generate
 
@@ -47,7 +48,7 @@ protected
   def remove_downloads
     yield
   ensure
-    @download.remove
+    @download.remove if @download
   end
 
   # We can't use check_visibility because this controller doesn't have access to

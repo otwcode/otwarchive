@@ -132,6 +132,7 @@ Rails.application.routes.draw do
     end
     resources :works
     resources :bookmarks
+    resources :collections, only: [:index]
     resources :comments
     resource :troubleshooting, controller: :troubleshooting, only: [:show, :update]
   end
@@ -712,7 +713,6 @@ Rails.application.routes.draw do
   get 'token_dispenser' => 'home#token_dispenser'
   get 'delete_confirmation' => 'users#delete_confirmation'
   get 'activate/:id' => 'users#activate', as: 'activate'
-  get 'devmode' => 'devmode#index'
   get 'donate' => 'home#donate'
   get 'lost_cookie' => 'home#lost_cookie'
   get 'about' => 'home#about'

@@ -5,7 +5,7 @@ class WorksController < ApplicationController
 
   # only registered users and NOT admin should be able to create new works
   before_action :load_collection
-  before_action :load_owner, only: [:index]
+  before_action :load_work_owner, only: [:index]
   before_action :users_only, except: [:index, :show, :navigate, :search, :collected, :edit, :update, :drafts, :share]
   before_action :check_user_status, except: [:index, :edit, :edit_multiple, :confirm_delete_multiple, :delete_multiple, :confirm_delete, :destroy, :show, :show_multiple, :navigate, :search, :collected, :share]
   before_action :check_user_not_suspended, only: [:edit, :confirm_delete, :destroy, :show_multiple, :edit_multiple, :confirm_delete_multiple, :delete_multiple]
@@ -18,6 +18,7 @@ class WorksController < ApplicationController
   after_action :log_admin_activity, only: [:update]
   before_action :check_parent_visible, only: [:navigate]
   before_action :check_visibility, only: [:show, :navigate, :share, :mark_for_later, :mark_as_read]
+  before_action :check_importing_enabled, only: [:import]
 
   before_action :load_first_chapter, only: [:show, :edit, :update, :preview]
 
@@ -68,17 +69,19 @@ class WorksController < ApplicationController
     end
 
     if params[:include_work_search].present?
-      params[:include_work_search].keys.each do |key|
+      include_params = work_filter_params(:include_work_search)
+      include_params.each_key do |key|
         options[key] ||= []
-        options[key] << params[:include_work_search][key]
+        options[key] << include_params[key]
         options[key].flatten!
       end
     end
 
     if params[:exclude_work_search].present?
-      params[:exclude_work_search].keys.each do |key|
+      exclude_params = work_filter_params(:exclude_work_search)
+      exclude_params.each_key do |key|
         options[:excluded_tag_ids] ||= []
-        options[:excluded_tag_ids] << params[:exclude_work_search][key]
+        options[:excluded_tag_ids] << exclude_params[key]
         options[:excluded_tag_ids].flatten!
       end
     end
@@ -276,6 +279,8 @@ class WorksController < ApplicationController
     set_work_form_fields
 
     if params[:import]
+      return unless check_importing_enabled
+
       @page_subtitle = ts("Import New Work")
       render(:new_import)
     elsif @work.persisted?
@@ -723,32 +728,8 @@ class WorksController < ApplicationController
 
   protected
 
-  def load_owner
-    if params[:user_id].present?
-      @user = User.find_by!(login: params[:user_id])
-      if params[:pseud_id].present?
-        @pseud = @user.pseuds.find_by(name: params[:pseud_id])
-      end
-    end
-    if params[:tag_id]
-      @tag = Tag.find_by_name(params[:tag_id])
-      unless @tag && @tag.is_a?(Tag)
-        raise ActiveRecord::RecordNotFound, "Couldn't find tag named '#{params[:tag_id]}'"
-      end
-      unless @tag.canonical?
-        if @tag.merger.present?
-          if @collection.present?
-            redirect_to(collection_tag_works_path(@collection, @tag.merger)) && return
-          else
-            redirect_to(tag_works_path(@tag.merger)) && return
-          end
-        else
-          redirect_to(tag_path(@tag)) && return
-        end
-      end
-    end
-    @language = Language.find_by(short: params[:language_id]) if params[:language_id].present?
-    @owner = @pseud || @user || @collection || @tag || @language
+  def load_work_owner
+    load_owner("work")
   end
 
   def load_work
@@ -766,6 +747,14 @@ class WorksController < ApplicationController
 
   def check_parent_visible
     check_visibility_for(@work)
+  end
+
+  def check_importing_enabled
+    return true if AdminSetting.current.importing_enabled?
+
+    flash[:error] = t("works.importing_disabled")
+    redirect_to root_path
+    false
   end
 
   def load_first_chapter
@@ -984,4 +973,16 @@ class WorksController < ApplicationController
     )
   end
 
+  def work_filter_params(key)
+    params[key].permit(
+      archive_warning_ids: [],
+      warning_ids: [], # backwards compatibility
+      category_ids: [],
+      rating_ids: [],
+      fandom_ids: [],
+      character_ids: [],
+      relationship_ids: [],
+      freeform_ids: []
+    )
+  end
 end

@@ -95,9 +95,9 @@ Feature: Authenticate Admin Users
   When I go to the admin login page
     And I follow "Forgot admin password?"
   Then I should see "Forgotten your admin password?"
-  When I fill in "Admin username" with "admin"
+  When I fill in "Admin email" with "admin@example.com"
     And I press "Reset Admin Password"
-  Then I should see "Check your email for instructions on how to reset your password."
+  Then I should see "If the email address you entered is currently associated with an admin account, you should receive an email with instructions to reset your password."
     And 1 email should be delivered to "admin@example.com"
   When I follow "Change my password" in the email
     And all emails have been delivered
@@ -119,9 +119,9 @@ Feature: Authenticate Admin Users
   When I go to the admin login page
     And I follow "Forgot admin password?"
   Then I should see "Forgotten your admin password?"
-  When I fill in "Admin username" with "admin"
+  When I fill in "Admin email" with "admin@example.com"
     And I press "Reset Admin Password"
-  Then I should see "Check your email for instructions on how to reset your password."
+  Then I should see "If the email address you entered is currently associated with an admin account, you should receive an email with instructions to reset your password."
     And 1 email should be delivered to "admin@example.com"
   When it is past the admin password reset token's expiration date
     And I follow "Change my password" in the email
@@ -141,13 +141,16 @@ Feature: Authenticate Admin Users
     And I should not see "Hi, admin!"
 
   Scenario: Locked admin is not automatically logged in after password change.
-  Given the admin "admin" is locked
+  Given the following admin exists
+    | login | email             |
+    | admin | admin@example.com |
+    And the admin "admin" is locked
     And all emails have been delivered
     And I am on the admin login page
   When I follow "Forgot admin password?"
-    And I fill in "Admin username" with "admin"
+    And I fill in "Admin email" with "admin@example.com"
     And I press "Reset Admin Password"
-  Then I should see "Check your email for instructions on how to reset your password."
+  Then I should see "If the email address you entered is currently associated with an admin account, you should receive an email with instructions to reset your password."
     And 1 email should be delivered
   When I follow "Change my password" in the email
   Then I should see "Set My Admin Password"
