@@ -1,0 +1,23 @@
+<% if !item.posted? %>
+  <p class="notice"><%= t("works.show.unposted_deletion_notice_html", deletion_date: date_in_zone(item.created_at + 29.days)) %></p>
+<% end %>
+<% if item.unrevealed? %>
+  <p class="notice">
+  <%= ts("This work is part of an ongoing challenge and will be revealed soon!") %>
+  <% if item.user_is_owner_or_invited?(current_user) %>
+    <%= ts("You can find details here: ") %>
+    <%= show_collections_data(item.collections.unrevealed) %>
+  <% else %>
+    <% if item.approved_collections.unrevealed.present? %>
+      <%= ts("You can find details here: ") %>
+      <%= show_collections_data(item.approved_collections.unrevealed) %>
+    <% end %>
+  <% end %>
+</p>
+<% end %>
+<% if item.user_has_creator_invite?(current_user) %>
+  <p class="notice">
+    <%= ts("You've been invited to become a co-creator of this work. To accept or reject the request, visit your %{creator_requests_page}.",
+           creator_requests_page: link_to(ts("Co-Creator Requests page"), user_creatorships_path(current_user))).html_safe %>
+  </p>
+<% end %>
