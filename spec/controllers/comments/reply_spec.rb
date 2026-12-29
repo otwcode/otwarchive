@@ -35,13 +35,13 @@ describe CommentsController do
         it "redirects to the comment on the commentable without an error" do
           get :add_comment_reply, params: { comment_id: comment.id }
           expect(flash[:error]).to be_nil
-          expect(response).to redirect_to(chapter_path(comment.commentable, show_comments: true, anchor: "comment_#{comment.id}"))
+          expect(response).to redirect_to(work_path(comment.commentable.work, show_comments: true, anchor: "comment_#{comment.id}"))
         end
 
         it "redirects to the comment on the commentable with the reply form open and without an error" do
           get :add_comment_reply, params: { comment_id: comment.id, id: comment.id }
           expect(flash[:error]).to be_nil
-          expect(response).to redirect_to(chapter_path(comment.commentable, add_comment_reply_id: comment.id, show_comments: true, anchor: "comment_#{comment.id}"))
+          expect(response).to redirect_to(work_path(comment.commentable.work, add_comment_reply_id: comment.id, show_comments: true, anchor: "comment_#{comment.id}"))
         end
       end
     end
@@ -124,7 +124,7 @@ describe CommentsController do
         get :add_comment_reply, params: { comment_id: comment.id }
 
         expect(flash[:error]).to be_nil
-        it_redirects_to(chapter_path(comment.commentable, show_comments: true, anchor: "comment_#{comment.id}"))
+        it_redirects_to(work_path(comment.commentable.work, show_comments: true, anchor: "comment_#{comment.id}"))
       end
 
       context "when logged in as an admin" do
@@ -161,7 +161,7 @@ describe CommentsController do
             fake_login
             get :add_comment_reply, params: { comment_id: comment.id }
             expect(flash[:error]).to be_nil
-            expect(response).to redirect_to(chapter_path(comment.commentable, show_comments: true, anchor: "comment_#{comment.id}"))
+            expect(response).to redirect_to(work_path(comment.commentable.work, show_comments: true, anchor: "comment_#{comment.id}"))
           end
         end
       end
@@ -256,14 +256,14 @@ describe CommentsController do
       it "redirects guest user without an error" do
         get :add_comment_reply, params: { comment_id: comment.id }
         expect(flash[:error]).to be_nil
-        expect(response).to redirect_to(chapter_path(comment.commentable, show_comments: true, anchor: "comment_#{comment.id}"))
+        expect(response).to redirect_to(work_path(comment.commentable.work, show_comments: true, anchor: "comment_#{comment.id}"))
       end
 
       it "redirects logged in user without an error" do
         fake_login
         get :add_comment_reply, params: { comment_id: comment.id }
         expect(flash[:error]).to be_nil
-        expect(response).to redirect_to(chapter_path(comment.commentable, show_comments: true, anchor: "comment_#{comment.id}"))
+        expect(response).to redirect_to(work_path(comment.commentable.work, show_comments: true, anchor: "comment_#{comment.id}"))
       end
     end
   end
