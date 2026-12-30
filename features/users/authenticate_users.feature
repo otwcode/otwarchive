@@ -312,6 +312,8 @@ Feature: User Authentication
       And I press "Log In"
     Then I should see "Successfully logged in."
       And I should see "You'll stay logged in for 2 weeks even if you close your browser"
+      But I should not see "banned"
+      And I should not see "suspended"
 
   Scenario Outline: Passwords cannot be reset for users with certain roles.
     Given the following activated user exists
