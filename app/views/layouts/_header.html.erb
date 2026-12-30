@@ -57,13 +57,15 @@
   <% end %>
 
   <% if @collection %>
-    <h2 class="collections">
-      <% if header_url.present? %>
+    <% if header_url.present? %>
+      <h2 class="collections" style="overflow-x: hidden !important;">
         <%= image_tag(header_url, skip_pipeline: true, style: "visibility: hidden !important; display: block !important;") %>
+      </h2>
       <% else %>
+      <h2 class="collections">
         <%= @collection.title || @collection_parent&.title || t(".collections.new") %>
+      </h2>
       <% end %>
-    </h2>
   <% end %>
 
   <div class="clear"></div>
