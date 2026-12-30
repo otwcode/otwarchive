@@ -82,7 +82,7 @@ Feature: Create Works
       And I fill in "Fandoms" with "Supernatural"
       And I fill in "Work Title" with "All Something Breaks Loose"
       And I fill in "content" with "Bad things happen, etc."
-      And I check "at the beginning"
+      And I check "At the beginning"
       And I fill in "Notes" with "This is my beginning note"
       And I fill in "End Notes" with "This is my endingnote"
       And I fill in "Summary" with "Have a short summary"
