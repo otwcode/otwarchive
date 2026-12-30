@@ -9,7 +9,15 @@ Feature: Prompt Meme Challenge
   Given I have standard challenge tags setup
   When I set up Battle 12 promptmeme collection
   Then I should be editing the challenge settings
-  
+
+  Scenario: Create a Prompt Meme with special characters in the title
+    Given I am logged in as "mod1"
+    And I have standard challenge tags setup
+    When I set up the collection "Gifts You'll <3"
+    And I select "Prompt Meme" from "challenge_type"
+    And I submit
+    Then I should see "Setting Up the Gifts You'll <3 Prompt Meme"
+
   Scenario: Creating a prompt meme has different instructions from a gift exchange
   
   Given I have standard challenge tags setup

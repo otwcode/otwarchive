@@ -3,7 +3,7 @@
   <% if @query %>
     <%= search_header @challenge_signups, nil, t(".heading.for_search") %>
   <% else %>
-    <%= t(".heading.for_collection", collection: @collection.title) %>
+    <%= t(".heading.for_collection_html", collection: @collection.title) %>
   <% end %>
 </h2>
 <!--/descriptions-->

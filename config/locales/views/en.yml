@@ -716,7 +716,7 @@ en:
         close_requests_html: Close Requests &#8593;
         csv_download_help_title: CSV Downloads
         heading:
-          for_collection: Sign-ups for %{collection}
+          for_collection_html: Sign-ups for %{collection}
           for_search: Sign-up
         navigation:
           download_csv: Download (CSV)
@@ -725,13 +725,21 @@ en:
         no_sign_ups_yet: No sign-ups yet!
         offers_html: Offers &#8595;
         requests_html: Requests &#8595;
+      challenge_signups_summary:
+        heading_html: "Sign-up Summary for %{challenge_collection}"
+      gift_exchange_form:
+        setup_heading_html: "Setting Up the %{title} Gift Exchange"
     prompt_meme:
       challenge_signups:
         csv_download_help_title: CSV Downloads
+        heading_html: "Sign-ups for %{collection}"
+      prompt_meme_form:
+        setup_heading_html: "Setting Up the %{title} Prompt Meme"
     shared:
       challenge_requests:
         csv_download_help_title: CSV Downloads
         fandom: Fandom %{allowed_fandom_count}
+        heading_html: "Prompts for %{collection}"
   challenge_assignments:
     assignment_blurb:
       header_draft_html: "%{title_link} (Draft)"
@@ -763,6 +771,10 @@ en:
       assignments: My Assignments
       assignments_note_html: Looking for assignments you were given for a gift exchange? Try %{assignments_link}.
   challenge_signups:
+    edit:
+      edit_heading_html: "Edit Sign-up for %{title}"
+    new:
+      signup_heading_html: "Sign Up for %{title}"
     signup_form:
       notice:
         preference:
@@ -772,7 +784,7 @@ en:
           refuse_link_text: refuse a gift
     summary:
       being_generated: The summary is being generated. Please try again in a few minutes.
-      heading: Sign-up Summary for %{collection}
+      heading_html: Sign-up Summary for %{collection}
       no_tags: Tags were not used in this Challenge, so there is no summary to display here.
   chapters:
     chapter_form:
@@ -2979,7 +2991,7 @@ en:
         match_settings: Minimum Number to Match settings
         no_matches_found: No potential matches were found.
         please_try_again_html: Please update your challenge's %{match_settings_link} and try generating potential matches again.
-      page_heading: Matching for %{collection_title}
+      page_heading_html: Matching for %{collection_title}
   preferences:
     index:
       browser_page_title_format: Browser page title format
