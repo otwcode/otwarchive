@@ -726,20 +726,20 @@ en:
         offers_html: Offers &#8595;
         requests_html: Requests &#8595;
       challenge_signups_summary:
-        heading_html: "Sign-up Summary for %{challenge_collection}"
+        heading_html: Sign-up Summary for %{challenge_collection}
       gift_exchange_form:
-        setup_heading_html: "Setting Up the %{title} Gift Exchange"
+        setup_heading_html: Setting Up the %{title} Gift Exchange
     prompt_meme:
       challenge_signups:
         csv_download_help_title: CSV Downloads
-        heading_html: "Sign-ups for %{collection}"
+        heading_html: Sign-ups for %{collection}
       prompt_meme_form:
-        setup_heading_html: "Setting Up the %{title} Prompt Meme"
+        setup_heading_html: Setting Up the %{title} Prompt Meme
     shared:
       challenge_requests:
         csv_download_help_title: CSV Downloads
         fandom: Fandom %{allowed_fandom_count}
-        heading_html: "Prompts for %{collection}"
+        heading_html: Prompts for %{collection}
   challenge_assignments:
     assignment_blurb:
       header_draft_html: "%{title_link} (Draft)"
@@ -772,9 +772,9 @@ en:
       assignments_note_html: Looking for assignments you were given for a gift exchange? Try %{assignments_link}.
   challenge_signups:
     edit:
-      edit_heading_html: "Edit Sign-up for %{title}"
+      edit_heading_html: Edit Sign-up for %{title}
     new:
-      signup_heading_html: "Sign Up for %{title}"
+      signup_heading_html: Sign Up for %{title}
     signup_form:
       notice:
         preference:
