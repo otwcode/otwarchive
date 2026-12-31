@@ -15,6 +15,21 @@ describe GiftExchangeMailer do
       expect(email.subject).to eq(subject)
     end
 
+    context "when a pinch hitter defaults without an offer signup" do
+      let(:pinch_hitter) { create(:pseud) }
+
+      before do
+        challenge_assignment.pinch_hitter = pinch_hitter
+        challenge_assignment.offer_signup = nil
+        challenge_assignment.save!
+      end
+
+      it "has the correct email subject" do
+        subject = "[#{ArchiveConfig.APP_SHORT_NAME}][#{collection.title}] Assignment default by #{pinch_hitter.byline}"
+        expect(email.subject).to eq(subject)
+      end
+    end
+
     # Test both body contents
     it_behaves_like "a multipart email"
 
