@@ -11,9 +11,12 @@ on:
 
 concurrency: one-deploy-at-a-time
 
+permissions:
+  deployments: write
+
 jobs:
   deploy:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     environment: ${{ inputs.environment || 'staging' }}
 
@@ -21,7 +24,7 @@ jobs:
       COMMIT_ID: ${{ github.sha }}
 
     steps:
-      - uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+      - uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.SSH_GATEWAY }}
           username: ${{ secrets.SSH_USER }}

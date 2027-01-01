@@ -3,7 +3,7 @@ class CollectionItemsController < ApplicationController
   before_action :load_user, only: [:update_multiple]
   before_action :load_collectible_item, only: [:new, :create]
   before_action :check_parent_visible, only: [:new]
-  before_action :users_only, only: [:new]
+  before_action :users_only, only: [:new, :create]
 
   cache_sweeper :collection_sweeper
 
@@ -25,7 +25,7 @@ class CollectionItemsController < ApplicationController
                             @collection_items.unreviewed_by_collection
                           end
     elsif params[:user_id] && (@user = User.find_by(login: params[:user_id])) && @user == current_user
-      @collection_items = CollectionItem.for_user(@user).includes(:collection).merge(Collection.with_attached_icon)
+      @collection_items = CollectionItem.for_user(@user).includes(:collection)
       @collection_items = case params[:status]
                           when "approved"
                             @collection_items.approved_by_both

@@ -103,6 +103,12 @@ Then /^I should see a success message$/ do
   step %{I should see "success"}
 end
 
+Then "I should see an image within {string}" do |selector|
+  with_scope(selector) do
+    page.should have_xpath("//img")
+  end
+end
+
 def assure_xpath_present(tag, attribute, value, selector)
   with_scope(selector) do
     page.should have_xpath("//#{tag}[@#{attribute}='#{value}']")
