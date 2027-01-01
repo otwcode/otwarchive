@@ -1,7 +1,7 @@
 class SeriesController < ApplicationController
-  before_action :check_user_status, only: [:new, :create, :edit, :update]
+  before_action :check_user_status, only: [:edit, :update]
   before_action :load_series, only: [:show, :edit, :remove_user_creatorship, :update, :manage, :update_positions, :confirm_delete, :destroy]
-  before_action :check_ownership, except: [:index, :show, :new, :create]
+  before_action :check_ownership, except: [:index, :show]
   before_action :check_visibility, only: [:show]
 
   def load_series
@@ -59,12 +59,6 @@ class SeriesController < ApplicationController
                     current_user.subscriptions.build(subscribable: @series)
   end
 
-  # GET /series/new
-  # GET /series/new.xml
-  def new
-    @series = Series.new
-  end
-
   # GET /series/1/edit
   def edit
   end
@@ -88,18 +82,6 @@ class SeriesController < ApplicationController
   # GET /series/1/manage
   def manage
     @serial_works = @series.serial_works.includes(:work).order(:position)
-  end
-
-  # POST /series
-  # POST /series.xml
-  def create
-    @series = Series.new(series_params)
-    if @series.save
-      flash[:notice] = ts('Series was successfully created.')
-      redirect_to(@series)
-    else
-      render action: "new"
-    end
   end
 
   # PUT /series/1

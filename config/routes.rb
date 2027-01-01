@@ -322,7 +322,7 @@ Rails.application.routes.draw do
     end
     resources :pseuds do
       resources :works
-      resources :series
+      resources :series, except: [:new, :create]
       resources :bookmarks
     end
     resources :readings do
@@ -332,7 +332,7 @@ Rails.application.routes.draw do
       end
     end
     resources :related_works
-    resources :series do
+    resources :series, except: [:new, :create] do
       member do
         get :manage
       end
@@ -449,7 +449,7 @@ Rails.application.routes.draw do
 
   resources :related_works
   resources :serial_works
-  resources :series do
+  resources :series, except: [:new, :create] do
     member do
       get :confirm_delete
       get :manage
