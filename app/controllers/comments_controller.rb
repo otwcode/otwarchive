@@ -4,7 +4,7 @@ class CommentsController < ApplicationController
                        :hide_comments, :add_comment_reply,
                        :cancel_comment_reply, :delete_comment,
                        :cancel_comment_delete, :unreviewed, :review_all]
-  before_action :check_commentable_found, only: [:new, :create, :show_comments, :add_comment_reply]
+  before_action :check_commentable_found, only: [:new, :create, :show_comments, :hide_comments, :add_comment_reply, :cancel_comment_reply]
   before_action :check_user_status, only: [:new, :create, :edit, :update, :destroy]
   before_action :load_comment, only: [:show, :edit, :update, :delete_comment, :destroy, :cancel_comment_edit, :cancel_comment_delete, :review, :approve, :reject, :freeze, :unfreeze, :hide, :unhide]
   before_action :check_visibility, only: [:show]
@@ -322,7 +322,9 @@ class CommentsController < ApplicationController
     return unless @commentable.nil?
 
     # i18n-tasks-use t("comments.add_comment_reply.not_found")
+    # i18n-tasks-use t("comments.cancel_comment_reply.not_found")
     # i18n-tasks-use t("comments.create.not_found")
+    # i18n-tasks-use t("comments.hide_comments.not_found")
     # i18n-tasks-use t("comments.new.not_found")
     # i18n-tasks-use t("comments.show_comments.not_found")
     flash[:error] = t("comments.#{action_name}.not_found")
