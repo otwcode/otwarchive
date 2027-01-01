@@ -25,6 +25,13 @@ describe CommentsController do
       expect(assigns[:page_subtitle]).to eq("New Comment on #{admin_post.title}")
     end
 
+    it "redirects to the admin post if it is a draft" do
+      admin_post = create(:admin_post, :draft)
+      get :new, params: { admin_post_id: admin_post.id }
+      it_redirects_to_with_error(admin_post_path(admin_post),
+                                 "Sorry, you can't comment on a draft.")
+    end
+
     context "when the commentable is a valid tag" do
       let(:fandom) { create(:fandom) }
 
