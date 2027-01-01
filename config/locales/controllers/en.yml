@@ -36,6 +36,7 @@ en:
     passwords:
       create:
         invalid_email: You must enter your email address.
+      invalid_totp: Incorrect two-step verification code. If you no longer have access to your authenticator app, you can enter one of your backup codes instead.
     sessions:
       invalid_totp: Incorrect two-step verification code. If you no longer have access to your authenticator app, you can enter one of your backup codes instead.
     support_notices:
