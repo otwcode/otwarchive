@@ -505,7 +505,9 @@ describe CommentsController do
       new: "What did you want to comment on?",
       create: "What did you want to comment on?",
       show_comments: "What did you want to show comments on?",
-      add_comment_reply: "What did you want to reply to?"
+      add_comment_reply: "What did you want to reply to?",
+      cancel_comment_reply: "What did you want to reply to?",
+      hide_comments: "What did you want to hide comments on?"
     }.each do |action, error_message|
       it "GET ##{action} redirects back with a flash error" do
         get action
