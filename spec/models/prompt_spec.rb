@@ -120,5 +120,12 @@ describe Prompt do
       prompt = build(:offer, title: "accept@ble", challenge_signup: signup, collection: collection)
       expect(prompt).to be_valid
     end
+
+    it "can begin with unrestricted characters" do
+      ["123acceptable", "!acceptable"].each do |title|
+        prompt = build(:offer, title: title, challenge_signup: signup, collection: collection)
+        expect(prompt).to be_valid
+      end
+    end
   end
 end
