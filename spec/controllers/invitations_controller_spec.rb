@@ -27,6 +27,23 @@ describe InvitationsController do
         expect(response).to render_template("index")
       end
     end
+
+    context "when the user does not exist" do
+      it "raises a RecordNotFound error for a regular user" do
+        fake_login
+        expect do
+          get :index, params: { user_id: "nonexistent_user" }
+        end.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it "raises a RecordNotFound error for an admin" do
+        admin.update!(roles: ["policy_and_abuse"])
+        fake_login_admin(admin)
+        expect do
+          get :index, params: { user_id: "nonexistent_user" }
+        end.to raise_error(ActiveRecord::RecordNotFound)
+      end
+    end
   end
 
   describe "GET #manage" do
@@ -156,7 +173,7 @@ describe InvitationsController do
     it "does not send invite if email is missing" do
       admin.update!(roles: ["policy_and_abuse"])
       fake_login_admin(admin)
-      post :invite_friend, params: { user_id: user.id, id: invitation.id, invitation: { invitee_email: nil, number_of_invites: 1 } }
+      post :invite_friend, params: { user_id: user.login, id: invitation.id, invitation: { invitee_email: nil, number_of_invites: 1 } }
 
       expect(response).to render_template("show")
       expect(flash[:error]).to match("Please enter an email address.")
@@ -165,9 +182,9 @@ describe InvitationsController do
     it "sends invite" do
       admin.update!(roles: ["policy_and_abuse"])
       fake_login_admin(admin)
-      post :invite_friend, params: { user_id: user.id, id: invitation.id, invitation: { invitee_email: user.email, number_of_invites: 1 } }
+      post :invite_friend, params: { user_id: user.login, id: invitation.id, invitation: { invitee_email: user.email, number_of_invites: 1 } }
 
-      it_redirects_to_with_notice(invitation_path(invitation), "Invitation was successfully sent.")
+      it_redirects_to_with_notice(user_invitation_path(user, invitation), "Invitation was successfully sent.")
     end
   end
 
