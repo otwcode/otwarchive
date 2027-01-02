@@ -90,6 +90,18 @@ Feature: Blocking
     Then I should see "You have unblocked the user improving."
       And the user "unblocker" should not have a block for "improving"
 
+  Scenario: Blurbs on the blocked users page do not include anonymous or unrevealed works
+    Given the anonymous collection "anonymous_collection"
+      And the hidden collection "unrevealed_collection"
+      And I am logged in as "pest"
+      And I post the work "Visible Work"
+      And I post the work "Anon Work" to the collection "anonymous_collection"
+      And I post the work "Hidden Work" to the collection "unrevealed_collection"
+      And the user "blocker" has blocked the user "pest"
+    When I am logged in as "blocker"
+      And I go to the blocked users page for "blocker"
+    Then I should see "1 work"
+
   Scenario: The blocked users page is paginated
     Given there are 2 blocked users per page
       And the user "blocker" has blocked the user "pest1"

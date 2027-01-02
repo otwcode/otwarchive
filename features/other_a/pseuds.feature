@@ -154,6 +154,20 @@ Scenario: Pseud descriptions do not display images
   Then I should not see the image "src" text "http://example.com/icon.svg"
     And I should see "Fantastic!"
 
+Scenario: Pseud work counts don't include anonymous or unrevealed works
+
+  Given the anonymous collection "anonymous_collection"
+    And the hidden collection "unrevealed_collection"
+    And I am logged in as "myself"
+    And I post the work "Visible Work"
+    And I post the work "Anon Work" to the collection "anonymous_collection"
+    And I post the work "Hidden Work" to the collection "unrevealed_collection"
+  When I am logged in as a random user
+    And I go to myself's pseuds page
+  Then I should see "1 work"
+  When I log out
+  Then I should see "1 work"
+
 Scenario: Comments reflect pseud changes immediately
 
   Given the work "Interesting"
