@@ -1,0 +1,21 @@
+<% if !item.posted? %>
+  <p class="notice"><%= t("works.show.unposted_deletion_notice_html", scheduled_deletion_bold: tag.strong(t("works.show.scheduled_deletion")), deletion_date: date_in_zone(item.created_at + 29.days)) %></p>
+<% end %>
+<% if item.unrevealed? %>
+  <p class="notice">
+  <% if item.user_is_owner_or_invited?(current_user) %>
+    <%= t("works.show.unrevealed_work") %>
+    <%= show_collections_data(item.collections.unrevealed) %>
+  <% else %>
+    <% if item.approved_collections.unrevealed.present? %>
+      <%= t("works.show.unrevealed_work") %>
+      <%= show_collections_data(item.approved_collections.unrevealed) %>
+    <% end %>
+  <% end %>
+</p>
+<% end %>
+<% if item.user_has_creator_invite?(current_user) %>
+  <p class="notice">
+    <%= t("works.show.co_creator_invite_html", creator_requests_link: link_to(t("works.show.co_creator_requests_page"), user_creatorships_path(current_user))) %>
+  </p>
+<% end %>
