@@ -58,6 +58,9 @@ describe Skin do
         .c { background: url('http://example.com/i.png'); }
         .d { background: url('http://example.com/i.gif'); }",
 
+      "allows url with new top-level domain" =>
+        ".a { background: url('http://example.gay/i.jpg'); }",
+
       "allows properties that are variations on the ones in the shorthand config list" =>
         "#main ul.sorting {
           background: rgba(120,120,120,1) 5%;
