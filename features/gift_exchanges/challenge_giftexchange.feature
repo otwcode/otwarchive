@@ -12,6 +12,14 @@ Feature: Gift Exchange Challenge
       And I submit
     Then "My Gift Exchange" gift exchange should be correctly created
 
+  Scenario: Create a collection with special characters in the title
+    Given I am logged in as "mod1"
+    And I have standard challenge tags setup
+    When I set up the collection "Gifts You'll <3"
+    And I select "Gift Exchange" from "challenge_type"
+    And I submit
+    Then "Gifts You'll <3" gift exchange should be correctly created
+
   Scenario: Enter settings for a gift exchange
     Given I am logged in as "mod1"
       And I have set up the gift exchange "My Gift Exchange"
