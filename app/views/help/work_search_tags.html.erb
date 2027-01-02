@@ -1,0 +1,29 @@
+<h4><%= t(".page_heading") %></h4>
+
+<p>
+  <%= t(".canonical_tags_html",
+        erika_juan_sample: tag.samp(t(".erika_juan")),
+        juan_erika_sample: tag.samp(t(".juan_erika")),
+        canonical_tag_faq_link: link_to(t(".canonical_tag_faq"), archive_faq_path("tags", anchor: "whatcanonical"))) %>
+</p>
+
+<p>
+  <%= t(".noncanonical_tags_html",
+        people_doing_things_keyboard_input: tag.kbd(t(".people_doing_things")),
+        nice_people_doing_things_sample: tag.samp(t(".nice_people_doing_things")),
+        people_doing_shady_things_sample: tag.samp(t(".people_doing_shady_things")),
+        people_doing_things_with_spoons_sample: tag.samp(t(".people_doing_things_with_spoons"))) %>
+</p>
+
+<p>
+  <%= t(".and_search_html",
+        or_italic: tag.em(t(".or")),
+        mm_sample: tag.samp(t(".mm")),
+        fm_sample: tag.samp(t(".fm"))) %>
+</p>
+
+<p>
+  <%= t(".more_info_html",
+        tags_faq_link: link_to(t(".tags_faq"), archive_faq_path("tags")),
+        search_and_browse_faq_link: link_to(t(".search_and_browse_faq"), archive_faq_path("search-and-browse"))) %>
+</p>

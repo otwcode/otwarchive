@@ -143,3 +143,22 @@ Feature: Search works by work info
       And I press "Search" within "#new_work_search"
     Then I should see "You searched for: Title: work 1"
       And I should see "No results found"
+
+  Scenario: Open language help from work search
+    Given I am on the search works page
+    When I open help modal "Work search language help"
+    Then I should see "Selecting a language from this drop-down"
+
+  Scenario: Open tags help from work search
+    Given I am on the search works page
+    When I open help modal "Work search tags help"
+    Then I should see "The fields for Fandoms, Characters, Relationships"
+
+  Scenario: Open results help from work search
+    Given a set of old multilanguage works for searching
+      And I am on the search works page
+    When I select "Deutsch" from "Language"
+      And I press "Search" within "#new_work_search"
+      And I open help modal "Work search results help"
+    Then I should see "Very new works that fit the criteria"
+
